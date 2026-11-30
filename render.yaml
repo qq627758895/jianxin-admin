@@ -9,5 +9,5 @@ services:
       - key: NODE_ENV
         value: production
       - key: ADMIN_PASSWORD
-        value: jianxin-admin-2026
+        value: set-in-render-dashboard
         sync: false

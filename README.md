@@ -22,7 +22,7 @@ jianxin-admin/
 2. 打开 Render Dashboard → New → **Web Service** → 连接 `qq627758895/jianxin-admin` 仓库。
 3. Render 会自动读取 `render.yaml`：Name `jianxin-admin`，Runtime Node，Build `npm install`，Start `node server.js`，Plan **Free**。
 4. 环境变量（render.yaml 已预填，可在 Render Dashboard → Environment 里改）：
-   - `ADMIN_PASSWORD`：管理后台密码，默认 `jianxin-admin-2026`。**上线后请立即改掉。**
+   - `ADMIN_PASSWORD`：管理后台密码，在 Render Dashboard → Environment 里设置，不要写进仓库。
    - `PORT`：Render 自动注入，不用手动填。
    - `NODE_ENV=production`
 5. 部署成功后地址为 `https://jianxin-admin.onrender.com`：
@@ -38,7 +38,7 @@ jianxin-admin/
 
 ## 管理后台（/admin）
 
-- 登录：管理密码（默认 `jianxin-admin-2026`），登录后 token 有效 12 小时。
+- 登录：管理密码（Render 环境变量 ADMIN_PASSWORD 中设置），登录后 token 有效 12 小时。
 - 8 个栏目：总览、平台版本、更新日志、生态产品、特色版本、内容页面、常见问题、站点设置，
   另有 API 密钥、调用日志、接口文档。
 - 列表支持新增、编辑、排序（↑↓）、发布 / 下线、删除（删除前会确认）。
@@ -91,6 +91,6 @@ jianxin-admin/
 
 ```bash
 npm install
-ADMIN_PASSWORD=jianxin-admin-2026 PORT=3000 node server.js
+ADMIN_PASSWORD=你的管理密码 PORT=3000 node server.js
 # 打开 http://localhost:3000/admin
 ```

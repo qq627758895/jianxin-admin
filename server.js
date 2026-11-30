@@ -145,7 +145,7 @@ app.get('/api/home', checkApiKey, (req, res) => {
 });
 
 // ---- 管理后台鉴权 ----
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'jianxin-admin-2026';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const tokens = new Map(); // token -> expiresAt (ms)
 function newToken() {
   const t = crypto.randomBytes(24).toString('hex');
@@ -294,7 +294,7 @@ app.post('/api/admin/:collection/:id/move', requireAuth, (req, res) => {
 
 // ---- 页面 ----
 app.get('/', (req, res) => {
-  res.send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>简信 JianXin API</title><style>body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:720px;margin:60px auto;padding:0 20px;color:#222}h1{color:#07c160}a{color:#07c160}code{background:#f2f2f2;padding:2px 6px;border-radius:4px}</style></head><body><h1>简信 JianXin API</h1><p>简信（jianim.com）公开 API 与管理后台服务。官网：<a href="https://jianxin.onrender.com/">jianxin.onrender.com</a></p><ul><li><a href="/api/docs">接口文档 /api/docs</a></li><li><a href="/api/health">健康检查 /api/health</a></li><li><a href="/api/home">首页数据 /api/home</a></li><li><a href="/admin">管理后台 /admin</a></li></ul><p>管理后台默认密码：<code>jianxin-admin-2026</code>（请在 Render 环境变量 ADMIN_PASSWORD 中修改）。</p></body></html>`);
+  res.send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>简信 JianXin API</title><style>body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:720px;margin:60px auto;padding:0 20px;color:#222}h1{color:#07c160}a{color:#07c160}code{background:#f2f2f2;padding:2px 6px;border-radius:4px}</style></head><body><h1>简信 JianXin API</h1><p>简信（jianim.com）公开 API 与管理后台服务。官网：<a href="https://jianxin.onrender.com/">jianxin.onrender.com</a></p><ul><li><a href="/api/docs">接口文档 /api/docs</a></li><li><a href="/api/health">健康检查 /api/health</a></li><li><a href="/api/home">首页数据 /api/home</a></li><li><a href="/admin">管理后台 /admin</a></li></ul><p>管理后台：<a href="/admin">/admin</a>（密码在 Render 环境变量 ADMIN_PASSWORD 中设置）。</p></body></html>`);
 });
 app.get(['/admin', '/admin/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
