@@ -1,0 +1,268 @@
+{
+  "site": {
+    "domain": "jianim.com",
+    "name": "简信",
+    "nameEn": "JianXin",
+    "siteUrl": "https://jianim.com",
+    "slogan": "简信，是一个生活方式",
+    "sloganEn": "JianXin is a way of life",
+    "supportEmail": "help@jianim.com",
+    "webUrl": "https://web.jianim.com"
+  },
+  "settings": {
+    "domain": "jianim.com",
+    "site_name": "简信",
+    "site_name_en": "JianXin",
+    "site_url": "https://jianim.com",
+    "slogan": "简信，是一个生活方式",
+    "slogan_en": "JianXin is a way of life",
+    "support_email": "help@jianim.com",
+    "web_url": "https://web.jianim.com"
+  },
+  "apiKeys": [],
+  "logs": [],
+  "platforms": [
+    {
+      "id": 1, "key": "android", "name": "Android", "version": "4.2.1",
+      "title": "下载简信 Android 版", "titleEn": "Download JianXin for Android",
+      "description": "扫描二维码下载，适合大部分手机设备。也可下载 64 位 / 32 位安装包。",
+      "descriptionEn": "Scan the QR code to download. 64-bit and 32-bit installers are available.",
+      "devices": "大部分 Android 手机", "devicesEn": "Most Android phones",
+      "downloadUrl": "https://jianim.com/download/Android",
+      "primaryLabel": "下载 64 位安装包", "primaryLabelEn": "Download 64-bit APK",
+      "fileName": "Android", "size": "86 MB",
+      "sysReq": "Android 8.0 及以上", "sysReqEn": "Android 8.0 or later",
+      "releaseDate": "2026-11-24", "sortOrder": 0, "status": "published",
+      "features": [["多端同步", "手机、电脑消息实时一致，换设备不丢记录"], ["语音与视频通话", "高清通话，弱网下自动适配画质"], ["文件快传", "大文件、照片原图快速发送"], ["深色模式", "夜间使用更护眼，可跟随系统"]],
+      "featuresEn": [["Multi-device sync", "Phone and desktop stay in step; switch devices without losing chats"], ["Voice & video calls", "HD calls that adapt to weak networks"], ["Fast file transfer", "Large files and full-size photos, sent quickly"], ["Dark mode", "Easy on the eyes at night, follows your system"]]
+    },
+    {
+      "id": 2, "key": "ios", "name": "iOS", "version": "4.2.1",
+      "title": "下载简信 iOS 版", "titleEn": "Download JianXin for iOS",
+      "description": "扫描二维码打开 iOS 官方下载页，按页面提示完成安装。",
+      "descriptionEn": "Scan the QR code to open the official iOS download page and follow the steps there.",
+      "devices": "iPhone / iPad", "devicesEn": "iPhone / iPad",
+      "downloadUrl": "https://jianim.com/download/iOS",
+      "primaryLabel": "前往 iOS 官方下载页", "primaryLabelEn": "Open the iOS download page",
+      "fileName": "iOS", "size": "—",
+      "sysReq": "iOS 14.0 及以上", "sysReqEn": "iOS 14.0 or later",
+      "releaseDate": "2026-11-24", "sortOrder": 1, "status": "published",
+      "features": [["多端同步", "手机、电脑消息实时一致，换设备不丢记录"], ["语音与视频通话", "高清通话，支持美颜与背景虚化"], ["快捷回复", "通知栏直接回复，不打断当前操作"], ["面容解锁", "Face ID 快速解锁应用"]],
+      "featuresEn": [["Multi-device sync", "Phone and desktop stay in step; switch devices without losing chats"], ["Voice & video calls", "HD calls with beauty filter and background blur"], ["Quick replies", "Reply right from notifications"], ["Face ID unlock", "Unlock the app with Face ID"]]
+    },
+    {
+      "id": 3, "key": "harmony", "name": "HarmonyOS", "version": "4.2.1",
+      "title": "下载简信 HarmonyOS 版", "titleEn": "Download JianXin for HarmonyOS",
+      "description": "扫描二维码下载鸿蒙版简信，原生适配 HarmonyOS NEXT。",
+      "descriptionEn": "Scan the QR code to download the native HarmonyOS NEXT build.",
+      "devices": "鸿蒙原生设备", "devicesEn": "Native HarmonyOS devices",
+      "downloadUrl": "https://jianim.com/download/HarmonyOS",
+      "primaryLabel": "下载 HarmonyOS 版", "primaryLabelEn": "Download HarmonyOS build",
+      "fileName": "HarmonyOS", "size": "82 MB",
+      "sysReq": "HarmonyOS NEXT", "sysReqEn": "HarmonyOS NEXT",
+      "releaseDate": "2026-11-24", "sortOrder": 2, "status": "published",
+      "features": [["原生适配", "针对 HarmonyOS NEXT 原生开发，运行流畅"], ["多设备协同", "与鸿蒙平板、电脑无缝接续聊天"], ["服务卡片", "重要消息上桌面卡片，抬手可见"], ["隐私保护", "应用锁与隐私空间隔离"]],
+      "featuresEn": [["Native build", "Built natively for HarmonyOS NEXT, smooth and fast"], ["Cross-device flow", "Continue chats across HarmonyOS tablets and PCs"], ["Service cards", "Key messages on your home screen cards"], ["Privacy", "App lock and private space separation"]]
+    },
+    {
+      "id": 4, "key": "windows", "name": "Windows", "version": "4.2.1",
+      "title": "简信 4.2.1 for Windows 全新发布", "titleEn": "JianXin 4.2.1 for Windows is here",
+      "description": "全新发布：多窗口聊天、文件拖拽发送、截图与高清语音通话。",
+      "descriptionEn": "New: multi-window chats, drag-and-drop file sending, screenshots and HD voice calls.",
+      "devices": "PC 电脑", "devicesEn": "PC",
+      "downloadUrl": "https://jianim.com/download/Windows",
+      "primaryLabel": "下载 Windows 版 (64位)", "primaryLabelEn": "Download for Windows (64-bit)",
+      "fileName": "Windows", "size": "112 MB",
+      "sysReq": "Windows 10 / 11（64 位）", "sysReqEn": "Windows 10 / 11 (64-bit)",
+      "releaseDate": "2026-11-24", "sortOrder": 3, "status": "published",
+      "features": [["多窗口聊天", "多个会话并排打开，工作沟通不打架"], ["文件拖拽发送", "文件、图片拖进窗口即可发送"], ["截图工具", "截图、标注、滚动长截图一气呵成"], ["高清语音通话", "桌面端高清通话，弱网更稳定"]],
+      "featuresEn": [["Multi-window chats", "Open several conversations side by side"], ["Drag-and-drop sending", "Drop files and images into the window to send"], ["Screenshot tool", "Capture, annotate and long screenshots in one go"], ["HD voice calls", "HD desktop calls, steadier on weak networks"]]
+    },
+    {
+      "id": 5, "key": "macos", "name": "macOS", "version": "4.2.1",
+      "title": "简信 4.2.1 for Mac 全新发布", "titleEn": "JianXin 4.2.1 for Mac is here",
+      "description": "全新发布：原生 Apple Silicon 适配，深色模式与快捷回复。",
+      "descriptionEn": "New: native Apple Silicon build, dark mode and quick replies.",
+      "devices": "Mac（Intel / Apple Silicon）", "devicesEn": "Mac (Intel / Apple Silicon)",
+      "downloadUrl": "https://jianim.com/download/macOS",
+      "primaryLabel": "下载 Mac 版", "primaryLabelEn": "Download for Mac",
+      "fileName": "macOS", "size": "108 MB",
+      "sysReq": "macOS 11 及以上", "sysReqEn": "macOS 11 or later",
+      "releaseDate": "2026-11-24", "sortOrder": 4, "status": "published",
+      "features": [["多窗口聊天", "多个会话并排打开，工作沟通不打架"], ["原生 Apple Silicon", "针对 M 系列芯片优化，启动更快"], ["深色模式", "与系统外观同步，夜间更护眼"], ["快捷回复", "菜单栏与通知快速回复"]],
+      "featuresEn": [["Multi-window chats", "Open several conversations side by side"], ["Native Apple Silicon", "Optimized for M-series chips, launches faster"], ["Dark mode", "Follows system appearance"], ["Quick replies", "Reply from the menu bar and notifications"]]
+    },
+    {
+      "id": 6, "key": "linux", "name": "Linux", "version": "4.2.1",
+      "title": "下载简信 Linux 版", "titleEn": "Download JianXin for Linux",
+      "description": "支持主流 Linux 发行版，提供 deb / rpm / AppImage 安装包。",
+      "descriptionEn": "For major Linux distributions, with deb / rpm / AppImage packages.",
+      "devices": "Linux 电脑", "devicesEn": "Linux PC",
+      "downloadUrl": "https://jianim.com/download/Linux",
+      "primaryLabel": "下载 Linux 版", "primaryLabelEn": "Download for Linux",
+      "fileName": "Linux", "size": "98 MB",
+      "sysReq": "主流发行版 x86_64 / ARM64", "sysReqEn": "Major distros, x86_64 / ARM64",
+      "releaseDate": "2026-11-24", "sortOrder": 5, "status": "published",
+      "features": [["多发行版支持", "deb / rpm / AppImage 三种安装包"], ["多窗口聊天", "多个会话并排打开"], ["文件拖拽发送", "文件、图片拖进窗口即可发送"], ["轻量运行", "占用低，老设备也能流畅使用"]],
+      "featuresEn": [["Many distros", "deb / rpm / AppImage packages"], ["Multi-window chats", "Open several conversations side by side"], ["Drag-and-drop sending", "Drop files and images into the window to send"], ["Lightweight", "Low footprint, smooth on older machines"]]
+    },
+    {
+      "id": 7, "key": "web", "name": "文件传输助手网页版", "version": "网页版",
+      "title": "文件传输助手 · 网页版", "titleEn": "File Transfer · Web edition",
+      "description": "无需安装，在浏览器中即可在手机与电脑间互传文件。打开 web.jianim.com 扫码登录。",
+      "descriptionEn": "No install needed. Transfer files between phone and computer in your browser. Open web.jianim.com and scan to sign in.",
+      "devices": "手机 + 电脑浏览器", "devicesEn": "Phone + desktop browser",
+      "downloadUrl": "https://web.jianim.com",
+      "primaryLabel": "打开网页版 · web.jianim.com", "primaryLabelEn": "Open web edition · web.jianim.com",
+      "fileName": "Web", "size": "无需下载",
+      "sysReq": "主流浏览器最新版", "sysReqEn": "Latest major browsers",
+      "releaseDate": "—", "sortOrder": 6, "status": "published",
+      "features": [["无需安装", "打开浏览器扫码即可使用"], ["手机电脑互传", "文件、图片、文字双向传输"], ["大文件支持", "单个大文件也能稳定传完"], ["即用即走", "退出登录不留本地记录"]],
+      "featuresEn": [["No install", "Open the browser and scan to use"], ["Phone ↔ computer", "Files, images and text both ways"], ["Large files", "Big single files transfer reliably"], ["Leave no trace", "Sign out and nothing stays on the device"]]
+    }
+  ],
+  "releases": [
+    {
+      "id": 1, "versionLabel": "简信 4.2.1 for Windows / Mac", "dateLabel": "11-24",
+      "platformKey": "windows", "sortOrder": 0, "status": "published",
+      "notes": ["全新多窗口聊天，多个会话可并排打开", "文件拖拽发送，截图工具升级", "高清语音通话，弱网下更稳定", "修复了已知问题，提升运行流畅度"],
+      "notesEn": ["Multi-window chats: open several conversations side by side", "Drag-and-drop file sending and an upgraded screenshot tool", "HD voice calls, more stable on weak networks", "Bug fixes and smoother performance"]
+    },
+    {
+      "id": 2, "versionLabel": "简信输入法 4.0.1", "dateLabel": "11-11",
+      "platformKey": "android", "sortOrder": 1, "status": "published",
+      "notes": ["语音转文字准确率提升", "智能拼写纠错，英文混输更顺手", "新增多款键盘皮肤"],
+      "notesEn": ["More accurate voice-to-text", "Smarter spelling correction for mixed Chinese and English input", "New keyboard themes"]
+    },
+    {
+      "id": 3, "versionLabel": "简信 4.2.0", "dateLabel": "11-04",
+      "platformKey": "android", "sortOrder": 2, "status": "published",
+      "notes": ["多端同步：手机、电脑消息实时一致", "消息多选转发与合并转发", "深色模式优化，夜间使用更护眼"],
+      "notesEn": ["Multi-device sync keeps phone and desktop messages in step", "Multi-select and merged message forwarding", "Refined dark mode, easier on the eyes at night"]
+    },
+    {
+      "id": 4, "versionLabel": "简信 4.1.0", "dateLabel": "10-21",
+      "platformKey": "ios", "sortOrder": 3, "status": "published",
+      "notes": ["群聊人数上限提升", "视频通话新增美颜与背景虚化", "文件传输速度提升"],
+      "notesEn": ["Larger group chats", "Beauty filter and background blur for video calls", "Faster file transfers"]
+    },
+    {
+      "id": 5, "versionLabel": "简信 4.0.0", "dateLabel": "09-30",
+      "platformKey": "harmony", "sortOrder": 4, "status": "published",
+      "notes": ["全新界面设计，操作更简洁", "HarmonyOS 原生版正式发布", "儿童手表版、车载版同步上线"],
+      "notesEn": ["A redesigned, cleaner interface", "Native HarmonyOS edition officially released", "Kids Watch and Car editions launched together"]
+    }
+  ],
+  "extras": [
+    {
+      "id": 1, "key": "watch", "title": "简信儿童手表版", "titleEn": "JianXin for Kids Watch",
+      "intro": "为儿童电话手表打造的轻量简信：与家长的简信实时互通，让孩子随时联系家人，家长更安心。",
+      "introEn": "A lightweight JianXin built for kids' smartwatches, connected to parents' JianXin in real time.",
+      "note": "适用于主流儿童电话手表 · 需家长在手机端简信绑定手表",
+      "noteEn": "For major kids' smartwatches · Bind the watch from JianXin on the parent's phone",
+      "platformKey": "", "sortOrder": 0, "status": "published",
+      "features": ["语音消息与一键通话，操作简单适合儿童", "家长可管理联系人名单，陌生人无法联系", "实时定位与安全围栏，异常情况及时提醒", "上课模式：指定时段仅保留紧急联系"],
+      "featuresEn": ["Voice messages and one-tap calls, simple for kids", "Parents manage the contact list; strangers cannot reach the child", "Real-time location and safety fences with instant alerts", "Class mode keeps only emergency contacts during set hours"]
+    },
+    {
+      "id": 2, "key": "car", "title": "简信车载版", "titleEn": "JianXin for Cars",
+      "intro": "为驾驶场景优化的简信：全程语音交互，重要消息播报与回复都不需要动手，行车更专注。",
+      "introEn": "JianXin optimized for driving: fully voice-driven, so messages are read out and answered hands-free.",
+      "note": "适用于支持简信车载版的车型与车机系统",
+      "noteEn": "For car models and infotainment systems with JianXin for Cars",
+      "platformKey": "", "sortOrder": 1, "status": "published",
+      "features": ["新消息自动语音播报，可语音回复", "一键语音通话，联系人快速呼叫", "驾驶模式自动开启，减少视觉干扰", "与手机端消息实时同步"],
+      "featuresEn": ["New messages read aloud automatically, reply by voice", "One-tap voice calls to frequent contacts", "Driving mode turns on automatically with minimal visual distraction", "Messages stay in sync with your phone"]
+    },
+    {
+      "id": 3, "key": "keyboard", "title": "简信输入法", "titleEn": "JianXin Keyboard",
+      "intro": "简信输入法 4.0.1：语音转文字、智能拼写与海量皮肤，打字更快，表达更顺手。已在 iOS / Android 发布。",
+      "introEn": "JianXin Keyboard 4.0.1: voice-to-text, smart spelling and rich themes. Available on iOS and Android.",
+      "note": "版本 4.0.1 · 11-11 发布 · iOS / Android",
+      "noteEn": "Version 4.0.1 · Released 11-11 · iOS / Android",
+      "platformKey": "android", "sortOrder": 2, "status": "published",
+      "features": ["语音转文字，长句输入不断句", "智能拼写纠错，中英文混输更顺手", "海量皮肤与自定义键盘布局", "剪贴板与常用语同步，换机不丢失"],
+      "featuresEn": ["Voice-to-text that handles long sentences smoothly", "Smart correction for mixed Chinese and English typing", "Rich themes and custom keyboard layouts", "Clipboard and phrases sync across devices"]
+    }
+  ],
+  "faqs": [
+    {
+      "id": 1, "question": "收不到短信验证码怎么办？", "questionEn": "I did not receive the SMS code. What can I do?",
+      "answer": "请确认手机信号正常、未拦截陌生短信，并等待 60 秒后重试；连续多次失败请换用语音验证码，或邮件联系客服。",
+      "answerEn": "Check your signal and spam filters, wait 60 seconds and retry. After repeated failures, use the voice code option or contact support by email.",
+      "sortOrder": 0, "status": "published"
+    },
+    {
+      "id": 2, "question": "换了新手机，聊天记录还在吗？", "questionEn": "Will my chats survive a phone change?",
+      "answer": "在旧手机打开「设置 - 通用 - 聊天记录迁移」，与新手机连接同一网络即可迁移；多端同步开启后，新消息会自动同步到所有设备。",
+      "answerEn": "On the old phone, open Settings - General - Chat Migration and keep both phones on the same network. With multi-device sync on, new messages sync everywhere automatically.",
+      "sortOrder": 1, "status": "published"
+    },
+    {
+      "id": 3, "question": "账号被冻结了怎么申诉？", "questionEn": "How do I appeal a frozen account?",
+      "answer": "在登录页点击「账号申诉」，按提示提交资料；也可以发邮件至 help@jianim.com，说明账号与情况，客服核实后处理。",
+      "answerEn": "Tap Account Appeal on the sign-in page and submit the requested information, or email help@jianim.com with your account details.",
+      "sortOrder": 2, "status": "published"
+    },
+    {
+      "id": 4, "question": "如何注销账号？", "questionEn": "How do I delete my account?",
+      "answer": "打开「设置 - 账号与安全 - 注销账号」。注销前请先备份重要聊天记录，并解绑支付与第三方服务，注销后数据不可恢复。",
+      "answerEn": "Open Settings - Account & Security - Delete Account. Back up important chats and unlink payment and third-party services first; deletion cannot be undone.",
+      "sortOrder": 3, "status": "published"
+    }
+  ],
+  "products": [
+    {"id": 1, "name": "简信支付", "nameEn": "JianXin Pay", "tagline": "扫码付款 · 收款", "taglineEn": "Scan to pay & collect", "icon": "付", "color": "#07c160", "intro": "扫码付款、收款码、转账与账单查询，日常支付一步到位，资金变动实时提醒。", "introEn": "Scan-to-pay, collection codes, transfers and bill history, with real-time alerts for every transaction.", "sortOrder": 0, "status": "published", "features": [["扫码支付", "出示付款码或扫商家码，秒速完成支付"], ["收款码", "个人与商户收款码，语音播报到账"], ["账单明细", "每笔收支有记录，可按月导出"]], "featuresEn": [["Scan to pay", "Show your code or scan a merchant code, done in seconds"], ["Collection codes", "Personal and merchant codes with voice payment alerts"], ["Bill history", "Every transaction recorded, exportable by month"]]},
+    {"id": 2, "name": "公众号", "nameEn": "Official Accounts", "tagline": "内容与服务号", "taglineEn": "Content & service accounts", "icon": "公", "color": "#576b95", "intro": "面向创作者与机构的内容与服务账号：图文发布、粉丝互动、菜单服务与数据统计。", "introEn": "Content and service accounts for creators and organizations: publishing, follower engagement, service menus and analytics.", "sortOrder": 1, "status": "published", "features": [["图文发布", "图文、视频内容发布与排版工具"], ["粉丝互动", "留言、私信与粉丝数据一站管理"], ["菜单服务", "自定义菜单直达服务与小程序"]], "featuresEn": [["Publishing", "Article and video publishing with layout tools"], ["Follower engagement", "Comments, messages and follower analytics in one place"], ["Service menus", "Custom menus that jump straight to services and mini programs"]]},
+    {"id": 3, "name": "小程序", "nameEn": "Mini Programs", "tagline": "用完即走的小应用", "taglineEn": "Light apps, no install", "icon": "小", "color": "#00a4ff", "intro": "无需安装、用完即走的小应用平台，覆盖生活服务、电商、出行等场景，开发接入简单。", "introEn": "Lightweight apps that run without installation across daily services, shopping and travel, with simple developer onboarding.", "sortOrder": 2, "status": "published", "features": [["无需安装", "点开即用，用完即走不占空间"], ["丰富场景", "生活服务、电商、出行全覆盖"], ["快速接入", "注册、开发、审核全流程线上完成"]], "featuresEn": [["No install", "Tap and use, nothing stored on the device"], ["Every scenario", "Daily services, shopping and travel covered"], ["Fast onboarding", "Register, build and review, all online"]]},
+    {"id": 4, "name": "视频号助手", "nameEn": "Channels Assistant", "tagline": "创作与直播工具", "taglineEn": "Creation & live tools", "icon": "视", "color": "#fa9d3b", "intro": "短视频与直播的创作助手：作品管理、直播开播、数据复盘与创作者成长体系。", "introEn": "A creation assistant for short video and live streaming: content management, going live, analytics and creator growth.", "sortOrder": 3, "status": "published", "features": [["作品管理", "短视频发布、编辑与数据复盘"], ["直播工具", "开播、互动与直播数据分析"], ["创作者成长", "流量扶持与成长等级体系"]], "featuresEn": [["Content management", "Publish, edit and review short videos with analytics"], ["Live tools", "Go live, interact and analyze live data"], ["Creator growth", "Traffic support and a creator level system"]]},
+    {"id": 5, "name": "小游戏", "nameEn": "Mini Games", "tagline": "轻松休闲小游戏", "taglineEn": "Casual games", "icon": "游", "color": "#7b61ff", "intro": "打开即玩的休闲小游戏平台，与好友比拼排行，开发者可快速发布与变现。", "introEn": "Casual games that start instantly. Compete with friends on leaderboards, or publish and monetize as a developer.", "sortOrder": 4, "status": "published", "features": [["打开即玩", "无需下载安装，点开就玩"], ["好友排行", "与好友比拼成绩与排行榜"], ["快速发布", "开发者快速发布与变现"]], "featuresEn": [["Instant play", "No download, tap and play"], ["Friend leaderboards", "Compete with friends on scores and rankings"], ["Fast publishing", "Publish and monetize quickly as a developer"]]},
+    {"id": 6, "name": "简信小店", "nameEn": "JianXin Shop", "tagline": "开店与电商工具", "taglineEn": "Store & e-commerce tools", "icon": "店", "color": "#ff6a3d", "intro": "零门槛开店工具：商品管理、订单处理、营销活动与经营数据，帮小商家把生意搬到线上。", "introEn": "Zero-barrier store tools: products, orders, promotions and business insights that bring small shops online.", "sortOrder": 5, "status": "published", "features": [["零门槛开店", "注册即可开店，上架商品简单"], ["订单管理", "订单、物流、售后一站处理"], ["营销工具", "优惠券、满减与经营数据"]], "featuresEn": [["Zero-barrier stores", "Register and start selling right away"], ["Order management", "Orders, shipping and after-sales in one place"], ["Marketing tools", "Coupons, discounts and business insights"]]},
+    {"id": 7, "name": "表情开放平台", "nameEn": "Sticker Platform", "tagline": "投稿你的表情包", "taglineEn": "Submit your stickers", "icon": "☺", "color": "#ffb800", "intro": "面向表情创作者的开放平台：投稿、审核、打赏与分成，让你的表情包被更多人用起来。", "introEn": "An open platform for sticker creators: submission, review, tips and revenue sharing.", "sortOrder": 6, "status": "published", "features": [["表情投稿", "上传自制表情包，通过审核即可上架"], ["打赏分成", "用户打赏与下载分成，收益透明"], ["数据统计", "下载量与使用量实时查看"]], "featuresEn": [["Sticker submission", "Upload your stickers and get listed after review"], ["Tips & sharing", "Tips and download revenue, transparently shared"], ["Statistics", "Downloads and usage in real time"]]},
+    {"id": 8, "name": "搜一搜开放平台", "nameEn": "Search Platform", "tagline": "搜索直达服务", "taglineEn": "Search straight to services", "icon": "搜", "color": "#07c160", "intro": "让用户在简信搜索里直达你的服务：品牌、商品与小程序均可接入搜索直达。", "introEn": "Let users reach your service directly from JianXin search: brands, products and mini programs.", "sortOrder": 7, "status": "published", "features": [["搜索直达", "用户搜索品牌、商品直达你的服务"], ["多形态接入", "公众号、小程序、商品均可接入"], ["效果数据", "曝光、点击与转化数据可查"]], "featuresEn": [["Search direct", "Users reach your service straight from search"], ["Many formats", "Accounts, mini programs and products can all connect"], ["Performance data", "Impressions, clicks and conversions tracked"]]},
+    {"id": 9, "name": "红包封面开放平台", "nameEn": "Red Packet Covers", "tagline": "定制红包封面", "taglineEn": "Custom cover designs", "icon": "包", "color": "#fa5151", "intro": "为品牌与个人创作者提供红包封面定制与发放能力，节日营销更有仪式感。", "introEn": "Custom red packet cover design and distribution for brands and creators.", "sortOrder": 8, "status": "published", "features": [["封面定制", "上传设计稿，生成专属红包封面"], ["批量发放", "面向粉丝、客户批量发放封面"], ["节日营销", "节日活动模板，仪式感拉满"]], "featuresEn": [["Custom covers", "Upload artwork to create your own red packet covers"], ["Bulk distribution", "Send covers to fans and customers in bulk"], ["Festival marketing", "Festival campaign templates with ceremony"]]},
+    {"id": 10, "name": "对话开放平台", "nameEn": "Conversation Platform", "tagline": "智能对话与客服", "taglineEn": "Smart chat & support", "icon": "AI", "color": "#10aeff", "intro": "智能对话与客服平台：知识库问答、多轮对话、人工客服无缝转接。", "introEn": "Smart conversation and support: knowledge-base Q&A, multi-turn dialogue and seamless handoff to human agents.", "sortOrder": 9, "status": "published", "features": [["智能问答", "基于知识库的自动问答回复"], ["多轮对话", "理解上下文，连续对话不中断"], ["人工转接", "复杂问题无缝转人工客服"]], "featuresEn": [["Smart Q&A", "Automatic answers powered by your knowledge base"], ["Multi-turn dialogue", "Understands context across a conversation"], ["Human handoff", "Complex issues pass seamlessly to human agents"]]},
+    {"id": 11, "name": "开放社区", "nameEn": "Developer Community", "tagline": "开发者交流社区", "taglineEn": "Developer discussions", "icon": "社", "color": "#333333", "intro": "开发者交流社区：技术问答、经验分享、官方答疑与版本动态，第一时间获取平台消息。", "introEn": "A developer community for Q&A, shared experience, official answers and release news.", "sortOrder": 10, "status": "published", "features": [["技术问答", "开发问题发帖，社区与官方共同答疑"], ["经验分享", "接入案例与最佳实践沉淀"], ["版本动态", "平台更新与公告第一时间同步"]], "featuresEn": [["Tech Q&A", "Ask development questions, answered by community and officials"], ["Shared experience", "Integration cases and best practices collected"], ["Release news", "Platform updates and announcements as they happen"]]},
+    {"id": 12, "name": "服务市场", "nameEn": "Service Marketplace", "tagline": "优质服务商市场", "taglineEn": "Quality service providers", "icon": "服", "color": "#00c8a0", "intro": "汇聚优质服务商：开发、设计、运营、营销服务在线选购，交易全程有保障。", "introEn": "Quality providers for development, design, operations and marketing, with protected transactions.", "sortOrder": 11, "status": "published", "features": [["服务选购", "开发、设计、运营服务在线选购"], ["交易保障", "平台担保交易，交付有保障"], ["服务商入驻", "认证入驻，展示案例与评价"]], "featuresEn": [["Buy services", "Development, design and operations services online"], ["Protected transactions", "Platform-escrowed payments, delivery guaranteed"], ["Provider onboarding", "Verified onboarding with cases and reviews"]]},
+    {"id": 13, "name": "企业简信", "nameEn": "JianXin for Work", "tagline": "企业办公与协作", "taglineEn": "Workplace collaboration", "icon": "企", "color": "#267ef0", "intro": "企业办公与协作版：组织通讯录、审批、日程、会议与企业级安全管理。", "introEn": "The workplace edition: org directory, approvals, calendars, meetings and enterprise-grade security.", "sortOrder": 12, "status": "published", "features": [["组织通讯录", "企业组织架构与通讯录同步"], ["审批日程", "审批、会议、日程一站式办公"], ["安全管理", "企业级权限与数据安全管理"]], "featuresEn": [["Org directory", "Company structure and directory sync"], ["Approvals & calendar", "Approvals, meetings and calendars in one workplace"], ["Security management", "Enterprise-grade permissions and data security"]]},
+    {"id": 14, "name": "简信学堂", "nameEn": "JianXin Academy", "tagline": "课程与开发者成长", "taglineEn": "Courses & growth", "icon": "学", "color": "#8a6de9", "intro": "面向开发者与运营者的课程体系：从入门到进阶，配套认证与实战项目。", "introEn": "Courses for developers and operators, from basics to advanced topics, with certification and hands-on projects.", "sortOrder": 13, "status": "published", "features": [["体系课程", "从入门到进阶的完整课程路径"], ["实战项目", "配套实战项目，学完就能上手"], ["认证考试", "通过考核获得官方认证"]], "featuresEn": [["Course paths", "A full path from basics to advanced topics"], ["Hands-on projects", "Practical projects so skills stick"], ["Certification", "Pass the exam for official certification"]]},
+    {"id": 15, "name": "官方设计资源", "nameEn": "Design Resources", "tagline": "设计规范与素材", "taglineEn": "Guidelines & assets", "icon": "设", "color": "#111111", "intro": "官方设计规范与素材库：界面组件、图标、配色与版式规范，保持产品体验一致。", "introEn": "Official design guidelines and asset library: components, icons, color and layout specs for a consistent experience.", "sortOrder": 14, "status": "published", "features": [["设计规范", "界面、配色、版式官方规范"], ["组件素材", "图标、组件与模板素材下载"], ["一致性体验", "多端产品体验保持统一"]], "featuresEn": [["Design guidelines", "Official specs for UI, color and layout"], ["Components & assets", "Icons, components and templates to download"], ["Consistent experience", "One experience across every platform"]]},
+    {"id": 16, "name": "开放平台", "nameEn": "Open Platform", "tagline": "API 与能力开放", "taglineEn": "APIs & capabilities", "icon": "开", "color": "#07c160", "intro": "简信能力开放总入口：账号、消息、支付、小程序等 API 与接入文档。", "introEn": "The gateway to JianXin capabilities: account, messaging, payment and mini program APIs with full documentation.", "sortOrder": 15, "status": "published", "features": [["能力开放", "账号、消息、支付等 API 开放"], ["接入文档", "完整的接入指南与 API 参考"], ["沙箱测试", "测试环境齐全，上线更稳妥"]], "featuresEn": [["Open capabilities", "Account, messaging and payment APIs"], ["Integration docs", "Complete guides and API references"], ["Sandbox testing", "A full test environment for safer launches"]]},
+    {"id": 17, "name": "硬件平台", "nameEn": "Hardware Platform", "tagline": "智能硬件接入", "taglineEn": "Smart device access", "icon": "硬", "color": "#5a6b7f", "intro": "智能硬件接入平台：手表、车载、家居设备统一协议接入，与手机端消息互通。", "introEn": "Smart hardware access with a unified protocol for watches, cars and home devices, connected to mobile messaging.", "sortOrder": 16, "status": "published", "features": [["统一协议", "手表、车载、家居统一接入协议"], ["消息互通", "硬件设备与手机端消息实时互通"], ["设备管理", "设备绑定、状态与固件管理"]], "featuresEn": [["Unified protocol", "One protocol for watches, cars and home devices"], ["Message sync", "Hardware and phone messages in real time"], ["Device management", "Binding, status and firmware management"]]},
+    {"id": 18, "name": "简信广告", "nameEn": "JianXin Ads", "tagline": "品牌与效果广告", "taglineEn": "Brand & performance ads", "icon": "广", "color": "#ff8a00", "intro": "品牌与效果广告平台：朋友圈、公众号、小程序多场景投放，定向精准，效果可衡量。", "introEn": "Brand and performance advertising across Moments, accounts and mini programs, with precise targeting and measurable results.", "sortOrder": 17, "status": "published", "features": [["多场景投放", "朋友圈、公众号、小程序多场景"], ["精准定向", "按人群、地域、兴趣定向投放"], ["效果衡量", "曝光、点击、转化全链路数据"]], "featuresEn": [["Many placements", "Moments, accounts and mini programs"], ["Precise targeting", "Target by audience, region and interests"], ["Measurable results", "Impressions, clicks and conversions end to end"]]},
+    {"id": 19, "name": "官方文档", "nameEn": "Documentation", "tagline": "开发文档中心", "taglineEn": "Developer docs center", "icon": "文", "color": "#576b95", "intro": "开发文档中心：快速开始、API 参考、错误码与最佳实践，支持全文搜索。", "introEn": "Developer documentation: quick starts, API references, error codes and best practices, with full-text search.", "sortOrder": 18, "status": "published", "features": [["快速开始", "十分钟跑通第一个接入示例"], ["API 参考", "全量接口说明与错误码查询"], ["全文搜索", "文档支持关键词全文检索"]], "featuresEn": [["Quick start", "Run your first integration in ten minutes"], ["API reference", "Full interface docs and error code lookup"], ["Full-text search", "Search all docs by keyword"]]},
+    {"id": 20, "name": "帮助中心", "nameEn": "Help Center", "tagline": "常见问题与客服", "taglineEn": "FAQ & support", "icon": "?", "color": "#888888", "intro": "常见问题与客服入口：账号、支付、功能使用问题自助查询，也可联系人工客服。", "introEn": "FAQ and support entry: self-service answers for account, payment and feature questions, plus human support.", "sortOrder": 19, "status": "published", "features": [["自助查询", "账号、支付、功能问题自助解答"], ["人工客服", "在线客服与邮件支持"], ["问题反馈", "提交反馈并跟踪处理进度"]], "featuresEn": [["Self-service answers", "Account, payment and feature questions answered"], ["Human support", "Online support and email support"], ["Feedback tracking", "Submit feedback and follow its progress"]]}
+  ],
+  "pages": [
+    {
+      "id": 1, "key": "about", "title": "关于简信", "titleEn": "About JianXin", "sortOrder": 0, "status": "published",
+      "body": "<p>简信（JianXin）是 jianim.com 旗下的跨平台即时通讯应用，主张「让沟通更简单」。简信，是一个生活方式。</p><h4>全平台覆盖</h4><p>简信支持 Android、iOS、HarmonyOS、Windows、macOS 与 Linux，消息多端实时同步；另有儿童手表版、车载版与文件传输助手网页版，覆盖更多生活场景。</p><h4>核心功能</h4><ul><li>文字、语音、视频通话与群聊</li><li>文件、照片、位置的快速分享</li><li>公众号、小程序、视频号等生态服务</li><li>简信支付与企业简信办公协作</li></ul><p>官网：<a href='https://jianim.com' target='_blank' rel='noopener'>jianim.com</a></p>",
+      "bodyEn": "<p>JianXin is the cross-platform messaging app from jianim.com, built around one idea: make communication simpler. JianXin is a way of life.</p><h4>Every platform</h4><p>JianXin runs on Android, iOS, HarmonyOS, Windows, macOS and Linux with real-time multi-device sync, plus Kids Watch, Car editions and the File Transfer web edition.</p><h4>Core features</h4><ul><li>Text, voice and video calls, and group chats</li><li>Fast sharing of files, photos and locations</li><li>Official accounts, mini programs and channels</li><li>JianXin Pay and JianXin for Work</li></ul><p>Website: <a href='https://jianim.com' target='_blank' rel='noopener'>jianim.com</a></p>"
+    },
+    {
+      "id": 2, "key": "security", "title": "简信安全中心", "titleEn": "JianXin Security", "sortOrder": 1, "status": "published",
+      "body": "<h4>账号保护</h4><ul><li>开启登录设备管理，及时移除不认识的设备</li><li>设置独立支付密码，开启指纹 / 面容支付确认</li><li>收到异地登录提醒时，第一时间修改密码并冻结账号</li></ul><h4>消息与隐私安全</h4><ul><li>消息传输全程加密，请勿向任何人提供验证码</li><li>在「设置 - 隐私」中管理好友验证、朋友圈可见范围</li><li>简信工作人员不会以任何理由索要你的密码</li></ul><h4>遇到问题</h4><p>如发现盗号、诈骗等情况，请通过「客服中心」或 <a href='mailto:help@jianim.com'>help@jianim.com</a> 联系我们，并保留聊天记录作为凭证。</p>",
+      "bodyEn": "<h4>Account protection</h4><ul><li>Review signed-in devices and remove anything you do not recognize</li><li>Set a separate payment password and confirm payments with fingerprint or face</li><li>If you get an unusual sign-in alert, change your password and freeze the account right away</li></ul><h4>Messaging and privacy</h4><ul><li>Messages are encrypted in transit. Never share verification codes with anyone</li><li>Manage friend requests and Moments visibility under Settings - Privacy</li><li>JianXin staff will never ask for your password</li></ul><h4>Need help?</h4><p>For account theft or fraud, contact us via Support or <a href='mailto:help@jianim.com'>help@jianim.com</a> and keep the chat records as evidence.</p>"
+    },
+    {
+      "id": 3, "key": "terms", "title": "服务条款", "titleEn": "Terms of Service", "sortOrder": 2, "status": "published",
+      "body": "<p>欢迎使用简信。本条款是你与简信运营方（jianim.com）之间关于使用简信服务的约定。</p><h4>一、账号</h4><ul><li>你应使用真实信息注册，并妥善保管账号与密码</li><li>账号仅限本人使用，不得出租、出借或转让</li></ul><h4>二、服务使用</h4><ul><li>你应遵守法律法规与《简信使用规范》</li><li>不得利用简信从事违法、侵权或干扰服务正常运行的行为</li></ul><h4>三、知识产权</h4><p>简信的软件、界面与标识等知识产权归运营方所有；你发布内容的相关权利归你所有，你授予简信为提供服务所必需的使用许可。</p><h4>四、条款变更</h4><p>条款更新时我们会在官网与应用内公告，继续使用即视为接受更新后的条款。</p>",
+      "bodyEn": "<p>Welcome to JianXin. These terms are the agreement between you and the JianXin operator (jianim.com) for using the service.</p><h4>1. Accounts</h4><ul><li>Register with accurate information and keep your account and password safe</li><li>Accounts are personal: do not rent, lend or transfer them</li></ul><h4>2. Using the service</h4><ul><li>Follow applicable laws and the JianXin Usage Rules</li><li>Do not use JianXin for illegal, infringing or service-disrupting activity</li></ul><h4>3. Intellectual property</h4><p>The software, interface and marks of JianXin belong to the operator. You keep the rights to content you publish and grant JianXin the license needed to provide the service.</p><h4>4. Changes</h4><p>Updates will be announced on the website and in the app; continued use means you accept the updated terms.</p>"
+    },
+    {
+      "id": 4, "key": "rules", "title": "简信使用规范", "titleEn": "Usage Rules", "sortOrder": 3, "status": "published",
+      "body": "<p>为维护良好的沟通环境，使用简信时请遵守以下规范：</p><ul><li>不得发布违法、暴力、色情、赌博等不良信息</li><li>不得进行诈骗、骚扰、恶意营销或频繁添加陌生人</li><li>不得冒充他人或机构，不得散布谣言与虚假信息</li><li>不得使用外挂、盗版客户端等非官方软件接入简信</li><li>不得侵犯他人的知识产权、隐私权等合法权益</li></ul><p>违反规范的账号可能被限制功能、冻结或封禁；如你认为处理有误，可通过客服中心申诉。</p>",
+      "bodyEn": "<p>To keep JianXin a good place to communicate, please follow these rules:</p><ul><li>No illegal, violent, pornographic or gambling content</li><li>No fraud, harassment, spam marketing or mass-adding strangers</li><li>No impersonation, rumors or false information</li><li>No unofficial clients, plugins or modified software</li><li>Do not infringe others' intellectual property, privacy or other rights</li></ul><p>Violations may lead to feature limits, freezing or bans. If you believe a decision was wrong, appeal via Support.</p>"
+    },
+    {
+      "id": 5, "key": "support", "title": "客服中心", "titleEn": "Support", "sortOrder": 4, "status": "published",
+      "body": "<p>先看看常见问题，或许能直接解决；没有找到答案时，可发邮件至 <a href='mailto:help@jianim.com'>help@jianim.com</a> 联系我们。常见问题在管理平台的「常见问题」栏目中维护，通过 API 的 faqs 接口下发。</p>",
+      "bodyEn": "<p>Start with the FAQ below. If you cannot find an answer, email us at <a href='mailto:help@jianim.com'>help@jianim.com</a>. FAQs are maintained in the admin console and served through the API's faqs endpoint.</p>"
+    },
+    {
+      "id": 6, "key": "privacy", "title": "隐私保护指引", "titleEn": "Privacy Guide", "sortOrder": 5, "status": "published",
+      "body": "<p>简信重视你的隐私。本指引说明我们如何收集、使用与保护你的个人信息。</p><h4>我们收集的信息</h4><ul><li>账号信息：手机号、昵称、头像，用于注册与登录</li><li>设备信息：设备型号、系统版本，用于保障服务稳定与安全</li><li>你主动提供的内容：聊天中发送的文件、照片等，仅用于完成传输</li></ul><h4>信息的使用</h4><ul><li>仅用于提供、维护与改进简信服务</li><li>不会出售你的个人信息；依法共享时会先获得你的授权</li></ul><h4>你的权利</h4><p>你可以在「设置 - 隐私」中管理权限，随时查询、更正或删除个人信息，也可以注销账号。问题可联系 <a href='mailto:help@jianim.com'>help@jianim.com</a>。</p>",
+      "bodyEn": "<p>JianXin values your privacy. This guide explains how we collect, use and protect your personal information.</p><h4>What we collect</h4><ul><li>Account info: phone number, nickname and avatar, for registration and sign-in</li><li>Device info: model and OS version, to keep the service stable and secure</li><li>Content you send: files and photos in chats, used only to complete delivery</li></ul><h4>How we use it</h4><ul><li>Only to provide, maintain and improve JianXin</li><li>We never sell your personal information; lawful sharing requires your consent first</li></ul><h4>Your rights</h4><p>Manage permissions under Settings - Privacy, and access, correct or delete your information, or delete your account at any time. Questions: <a href='mailto:help@jianim.com'>help@jianim.com</a>.</p>"
+    }
+  ]
+}
