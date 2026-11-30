@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: jianxin-admin
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_PASSWORD
+        value: jianxin-admin-2026
+        sync: false

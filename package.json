@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.21.2"},"description":"简信 JianXin API + Admin 管理平台（Render Web Service，Express + JSON 文件存储）","engines":{"node":">=20"},"main":"server.js","name":"jianxin-admin","scripts":{"start":"node server.js"},"version":"1.0.0"}
