@@ -1,0 +1,28 @@
+# Keep-alive: 每 10 分钟 ping 一次，防止 Render 免费 Web Service 休眠
+# Render 免费实例 15 分钟无请求就会休眠，首次访问要等 50 秒以上冷启动。
+# 这个 workflow 用 GitHub Actions 的定时任务持续发请求，让实例保持唤醒。
+# 注意：GitHub 定时任务在仓库 60 天无活动后会自动暂停，届时手动跑一次即可恢复。
+name: Keep Alive
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'  # 每 10 分钟
+  workflow_dispatch:  # 允许在 Actions 页面手动触发
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping jianxin-admin /api/health
+        run: |
+          curl -fsS --max-time 60 https://jianxin-admin.onrender.com/api/health
+          echo "health OK"
+      - name: Ping jianxin-admin /api/home
+        run: |
+          curl -fsS --max-time 60 https://jianxin-admin.onrender.com/api/home -o /dev/null
+          echo "home OK"
+      - name: Ping homepage
+        run: |
+          curl -fsS --max-time 60 https://jianxin.onrender.com/ -o /dev/null
+          echo "homepage OK"
