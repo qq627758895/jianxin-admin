@@ -2222,13 +2222,258 @@
         ]
       ],
       "page": {
+        "navLogo": {
+          "zh": "简信表情开放平台",
+          "en": "JianXin Sticker Platform"
+        },
+        "navFaq": {
+          "zh": "常见问题",
+          "en": "FAQ"
+        },
+        "navLogin": {
+          "zh": "登录",
+          "en": "Sign in"
+        },
+        "navRegister": {
+          "zh": "注册",
+          "en": "Register"
+        },
+        "navNote": {
+          "zh": "Logo 与登录无直接跳转（原站 href 为 javascript:;，不虚构弹窗行为）；常见问题与注册的目标页待配置。",
+          "en": "The logo and sign-in have no direct destination (the original links use javascript:; — no dialog behaviour is invented); the FAQ and registration destinations are to be configured."
+        },
+        "noticeTitle": {
+          "zh": "公告",
+          "en": "Announcements"
+        },
+        "notices": [
+          {
+            "title": {
+              "zh": "待配置",
+              "en": "To be configured"
+            },
+            "desc": {
+              "zh": "暂无公告。",
+              "en": "No announcements yet."
+            }
+          },
+          {
+            "title": {
+              "zh": "待配置",
+              "en": "To be configured"
+            },
+            "desc": {
+              "zh": "暂无公告。",
+              "en": "No announcements yet."
+            }
+          },
+          {
+            "title": {
+              "zh": "待配置",
+              "en": "To be configured"
+            },
+            "desc": {
+              "zh": "暂无公告。",
+              "en": "No announcements yet."
+            }
+          }
+        ],
+        "noticesMore": {
+          "zh": "查看更多",
+          "en": "View more"
+        },
+        "noticesNote": {
+          "zh": "公告内容待配置：简信暂无平台公告，不展示腾讯平台的公告。",
+          "en": "Announcement content to be configured: JianXin has no platform announcements yet, so no Tencent platform announcements are shown."
+        },
+        "heroTitle": {
+          "zh": "简信表情，亿万人都在看",
+          "en": "JianXin stickers, seen by hundreds of millions"
+        },
+        "heroSub": {
+          "zh": "简信表情开放平台，汇聚全球优秀表情艺术家，快来加入吧。",
+          "en": "The JianXin Sticker Platform brings together the world’s best sticker artists — come join us."
+        },
+        "heroCta": {
+          "zh": "注册账号",
+          "en": "Create an account"
+        },
+        "flowSteps": [
+          {
+            "num": "1",
+            "title": {
+              "zh": "关注表情开放平台",
+              "en": "Follow the Sticker Platform"
+            },
+            "desc": {
+              "zh": "了解平台最新动态",
+              "en": "Stay up to date with the platform"
+            },
+            "guide": {
+              "zh": "查看平台注册指引",
+              "en": "Read the registration guide"
+            }
+          },
+          {
+            "num": "2",
+            "title": {
+              "zh": "提交表情",
+              "en": "Submit stickers"
+            },
+            "desc": {
+              "zh": "查看表情制作规范",
+              "en": "Read the sticker production specs"
+            },
+            "guide": {
+              "zh": "查看表情制作规范",
+              "en": "Read the sticker production specs"
+            }
+          },
+          {
+            "num": "3",
+            "title": {
+              "zh": "平台审核",
+              "en": "Platform review"
+            },
+            "desc": {
+              "zh": "查看表情审核标准",
+              "en": "Read the review standards"
+            },
+            "guide": {
+              "zh": "查看表情审核标准",
+              "en": "Read the review standards"
+            }
+          },
+          {
+            "num": "4",
+            "title": {
+              "zh": "上架表情",
+              "en": "List your stickers"
+            },
+            "desc": {
+              "zh": "已上架表情接受赞赏",
+              "en": "Listed stickers can receive tips"
+            },
+            "guide": {
+              "zh": "已上架表情接受赞赏",
+              "en": "Listed stickers can receive tips"
+            }
+          }
+        ],
+        "cards": [
+          {
+            "title": {
+              "zh": "待配置",
+              "en": "To be configured"
+            },
+            "artist": {
+              "zh": "待配置",
+              "en": "To be configured"
+            }
+          },
+          {
+            "badge": {
+              "zh": "优秀案例",
+              "en": "Featured"
+            },
+            "title": {
+              "zh": "待配置",
+              "en": "To be configured"
+            },
+            "artist": {
+              "zh": "待配置",
+              "en": "To be configured"
+            }
+          },
+          {
+            "badge": {
+              "zh": "优秀案例",
+              "en": "Featured"
+            },
+            "title": {
+              "zh": "待配置",
+              "en": "To be configured"
+            },
+            "artist": {
+              "zh": "待配置",
+              "en": "To be configured"
+            }
+          }
+        ],
+        "cardsNote": {
+          "zh": "卡片内容待配置：简信暂无上架表情作品，不展示腾讯平台的表情包与艺术家。",
+          "en": "Card content to be configured: JianXin has no listed sticker works yet, so no Tencent platform packs or artists are shown."
+        },
+        "hotlistLink": {
+          "zh": "查看表情热度榜",
+          "en": "View the sticker hot list"
+        },
+        "footerLinks": [
+          {
+            "label": {
+              "zh": "关于简信",
+              "en": "About JianXin"
+            },
+            "route": "page:about"
+          },
+          {
+            "label": {
+              "zh": "服务协议",
+              "en": "Terms of service"
+            },
+            "route": "page:terms"
+          },
+          {
+            "label": {
+              "zh": "平台指南",
+              "en": "Platform guide"
+            },
+            "route": null
+          },
+          {
+            "label": {
+              "zh": "联系我们",
+              "en": "Contact us"
+            },
+            "route": "page:support"
+          },
+          {
+            "label": {
+              "zh": "针对性投诉",
+              "en": "Targeted complaints"
+            },
+            "route": null
+          },
+          {
+            "label": {
+              "zh": "隐私政策",
+              "en": "Privacy policy"
+            },
+            "route": "page:privacy"
+          },
+          {
+            "label": {
+              "zh": "客服中心",
+              "en": "Support center"
+            },
+            "route": "page:support"
+          }
+        ],
+        "footerCopy": {
+          "zh": "版权所有 © 2026 简信。保留所有权利。",
+          "en": "Copyright © 2026 JianXin. All rights reserved."
+        },
+        "footerNote": {
+          "zh": "页脚链接目标：关于简信、服务协议、联系我们、隐私政策、客服中心指向站内页面；平台指南与针对性投诉的目标待配置。",
+          "en": "Footer link targets: About, Terms, Contact, Privacy and Support point to site pages; the Platform guide and Targeted complaints destinations are to be configured."
+        },
         "regEntry": {
           "zh": "注册表情开放平台",
           "en": "Register for the Sticker Platform"
         },
         "regBtn": {
-          "zh": "注册",
-          "en": "Register"
+          "zh": "注册账号",
+          "en": "Create an account"
         },
         "regTitle": {
           "zh": "注册流程",
@@ -2993,8 +3238,8 @@
               "en": "Smart conversation"
             },
             "desc": {
-              "zh": "基于知识库的自动问答与多轮对话。",
-              "en": "Knowledge-base Q&A and multi-turn conversation."
+              "zh": "基于知识库和任务流程，打造专属智能对话机器人。7*24 小时服务用户，精准捕获用户需求。",
+              "en": "Build a dedicated intelligent conversation bot on your knowledge base and task flows. Serve users 24/7 and capture their needs precisely."
             }
           },
           {
@@ -3003,14 +3248,114 @@
               "en": "Smart insights"
             },
             "desc": {
-              "zh": "对话数据分析与服务洞察。",
-              "en": "Conversation analytics and service insights."
+              "zh": "基于数据统计和用户对话历史，智能挖掘用户问题和需求。提供个性化解决方案，提升用户满意度和忠诚度。",
+              "en": "Mine user questions and needs intelligently from usage statistics and conversation history. Deliver personalized solutions that lift satisfaction and loyalty."
+            }
+          },
+          {
+            "title": {
+              "zh": "全渠道接入",
+              "en": "Omnichannel access"
+            },
+            "desc": {
+              "zh": "一键接入简信公众号、简信小程序、企业简信、企业网站和应用。",
+              "en": "Connect JianXin Official Accounts, Mini Programs, JianXin for Work, company websites and apps in one tap."
             }
           }
         ],
+        "aiToolsTitle": {
+          "zh": "AI辅助对话工具能力提升",
+          "en": "AI conversation tools, upgraded"
+        },
+        "aiTools": [
+          {
+            "title": {
+              "zh": "对话任务面板",
+              "en": "Conversation task panel"
+            }
+          },
+          {
+            "title": {
+              "zh": "智能问答升级",
+              "en": "Smart Q&A upgrade"
+            }
+          },
+          {
+            "title": {
+              "zh": "相似问题AI一键撰写",
+              "en": "One-tap AI drafting of similar questions"
+            }
+          },
+          {
+            "title": {
+              "zh": "文档生成问答对",
+              "en": "Generate Q&A pairs from documents"
+            }
+          },
+          {
+            "title": {
+              "zh": "文档问答",
+              "en": "Document Q&A"
+            },
+            "desc": {
+              "zh": "直接回复用户",
+              "en": "Answers users directly"
+            }
+          },
+          {
+            "title": {
+              "zh": "智能分析报告",
+              "en": "Smart analytics reports"
+            }
+          },
+          {
+            "title": {
+              "zh": "智能过滤数据噪音",
+              "en": "Smart filtering of data noise"
+            }
+          }
+        ],
+        "lowBarrierTitle": {
+          "zh": "工具全、门槛低",
+          "en": "Full-featured tools, low barrier"
+        },
+        "lowBarrier": [
+          {
+            "zh": "可视化开发",
+            "en": "Visual development"
+          },
+          {
+            "zh": "实时测试",
+            "en": "Real-time testing"
+          },
+          {
+            "zh": "数据分析",
+            "en": "Analytics"
+          },
+          {
+            "zh": "开放接口",
+            "en": "Open APIs"
+          }
+        ],
+        "mobileTitle": {
+          "zh": "移动版",
+          "en": "Mobile"
+        },
+        "mobileDesc": {
+          "zh": "通过对话平台小程序回复客服消息、配置知识库及发布上线，完整功能还需网页版。",
+          "en": "Reply to customer messages, configure the knowledge base and publish from the platform’s Mini Program; the full feature set still needs the web version."
+        },
+        "weknoraTitle": {
+          "zh": "开源项目 Weknora",
+          "en": "Open-source project Weknora"
+        },
+        "weknoraDesc": {
+          "zh": "模块化 RAG 企业级问答：插拔式接入本地大模型与向量库，打通多模态文档-召回-生成全流程，构建自主知识引擎。",
+          "en": "A modular RAG Q&A system for enterprises: plug local LLMs and vector stores in and out, and build your own knowledge engine across the full multimodal document–retrieval–generation flow."
+        },
         "skillsTitle": {
-          "zh": "机器人技能",
-          "en": "Bot skills"
+          "zh": "控制台指引：机器人技能",
+          "en": "Console guide: Bot skills"
         },
         "skills": [
           {
@@ -3045,8 +3390,8 @@
           }
         ],
         "flowTitle": {
-          "zh": "搭建流程",
-          "en": "Setup flow"
+          "zh": "控制台搭建指引",
+          "en": "Console setup guide"
         },
         "flowSteps": [
           {
@@ -3135,12 +3480,12 @@
           },
           {
             "label": {
-              "zh": "网页 H5",
-              "en": "Web H5"
+              "zh": "网页客服",
+              "en": "Web support"
             },
             "entry": {
-              "zh": "网页 H5 接入",
-              "en": "Web H5 integration"
+              "zh": "网页客服接入",
+              "en": "Web support integration"
             }
           },
           {
@@ -3772,9 +4117,51 @@
           "en": "Global support"
         },
         "globalDesc": {
-          "zh": "全球可下载，邮箱 / 手机号登录；上下游连接全球分公司；预定会议时可直接看到参与人当地时间。",
-          "en": "Available worldwide, sign in with email or phone; connect global branches and subsidiaries; see each attendee’s local time when booking."
+          "zh": "全球可使用：全球可下载，邮箱、手机号等多种登录方式，上下游连接全球分公司，加速节点数量待配置。多语言：自动翻译收到的外语消息，发消息边写边译；界面语言与会议字幕语言数量待配置。跨时区协作：跨时区沟通无需计算时差，预定跨时区日程时看到参与人当地时间。安全合规：符合国际合规标准，国际服务器部署，具体认证信息待配置。",
+          "en": "Global access: download worldwide, sign in with email or phone, connect global branches and subsidiaries; accelerator-node count to be confirmed. Multiple languages: auto-translate incoming foreign-language messages and translate as you type; interface and meeting-caption language counts to be confirmed. Cross-time-zone collaboration: no need to work out time differences, and see each attendee’s local time when booking across time zones. Security & compliance: meets international compliance standards, deployed on international servers; certification details to be confirmed."
         },
+        "globalBlocks": [
+          {
+            "title": {
+              "zh": "全球可使用",
+              "en": "Global access"
+            },
+            "desc": {
+              "zh": "全球可下载，邮箱、手机号等多种登录方式；上下游连接全球分公司；加速节点数量待配置。",
+              "en": "Download worldwide; sign in with email or phone; connect global branches and subsidiaries; accelerator-node count to be confirmed."
+            }
+          },
+          {
+            "title": {
+              "zh": "多语言",
+              "en": "Multiple languages"
+            },
+            "desc": {
+              "zh": "自动翻译收到的外语消息，发消息边写边译；界面语言与会议字幕语言数量待配置。",
+              "en": "Auto-translate incoming foreign-language messages and translate as you type; interface and meeting-caption language counts to be confirmed."
+            }
+          },
+          {
+            "title": {
+              "zh": "跨时区协作",
+              "en": "Cross-time-zone collaboration"
+            },
+            "desc": {
+              "zh": "跨时区沟通无需计算时差；预定跨时区日程，看到参与人当地时间。",
+              "en": "No need to work out time differences across time zones; see each attendee’s local time when booking cross-time-zone meetings."
+            }
+          },
+          {
+            "title": {
+              "zh": "安全合规",
+              "en": "Security & compliance"
+            },
+            "desc": {
+              "zh": "符合国际合规标准；国际服务器部署；具体认证信息待配置。",
+              "en": "Meets international compliance standards; deployed on international servers; certification details to be confirmed."
+            }
+          }
+        ],
         "industryTitle": {
           "zh": "行业方案",
           "en": "Industry solutions"
@@ -3806,18 +4193,6 @@
         "openPlatCta": {
           "zh": "前往官方文档 →",
           "en": "Go to documentation →"
-        },
-        "secTitle": {
-          "zh": "安全合规",
-          "en": "Security & compliance"
-        },
-        "secLead": {
-          "zh": "企业数据安全与合规能力。",
-          "en": "Enterprise data security and compliance."
-        },
-        "certNoteSec": {
-          "zh": "具体认证信息由管理平台维护。",
-          "en": "Certification details are maintained in the admin platform."
         },
         "deployTitle": {
           "zh": "私有部署",
@@ -4152,6 +4527,10 @@
             "en": "App icons"
           },
           {
+            "zh": "客户端图标",
+            "en": "App icons"
+          },
+          {
             "zh": "简信标识牌",
             "en": "JianXin signboards"
           },
@@ -4160,12 +4539,24 @@
             "en": "JianXin mailbox"
           },
           {
-            "zh": "暗夜模式",
-            "en": "Dark mode"
+            "zh": "简信",
+            "en": "JianXin"
           },
           {
-            "zh": "品牌宣传图",
-            "en": "Brand posters"
+            "zh": "公众号",
+            "en": "Official Accounts"
+          },
+          {
+            "zh": "视频号朋友点赞",
+            "en": "Channels friend likes"
+          },
+          {
+            "zh": "视频号",
+            "en": "Channels"
+          },
+          {
+            "zh": "暗夜模式",
+            "en": "Dark mode"
           }
         ],
         "wallDl": {
@@ -4173,32 +4564,32 @@
           "en": "Tap to download (zip)"
         },
         "specTitle": {
-          "zh": "设计规范 PDF",
-          "en": "Design-spec PDFs"
+          "zh": "设计规范与指引",
+          "en": "Design specs & guides"
         },
         "specNote": {
-          "zh": "规范文件由管理平台维护，点击下载时如未上传会提示说明。",
-          "en": "Spec files are maintained in the admin platform; if a file has not been uploaded, the download button explains so."
+          "zh": "仅简信黄脸与简信气泡狗为 PDF 设计规范；品牌设计指引与物料设计指引为在线文档。文件由管理平台维护，点击查看时如未上传会提示说明。",
+          "en": "Only the JianXin Yellow Face and Bubble Dog specs are PDF design specs; the brand and material guides are online documents. Files are maintained in the admin platform; if a file has not been uploaded, the viewer explains so."
         },
         "specs": [
           {
             "title": {
-              "zh": "表情形象设计规范 1.0",
-              "en": "Sticker character design spec 1.0"
+              "zh": "简信黄脸设计规范",
+              "en": "JianXin Yellow Face design spec"
             },
             "sub": {
-              "zh": "表情形象设计规范",
-              "en": "Sticker character design spec"
+              "zh": "IP 设计指引 · PDF",
+              "en": "IP design guide · PDF"
             }
           },
           {
             "title": {
-              "zh": "表情形象设计规范 2.0",
-              "en": "Sticker character design spec 2.0"
+              "zh": "简信气泡狗设计规范 V1.0",
+              "en": "JianXin Bubble Dog design spec V1.0"
             },
             "sub": {
-              "zh": "表情形象设计规范",
-              "en": "Sticker character design spec"
+              "zh": "IP 设计指引 · PDF",
+              "en": "IP design guide · PDF"
             }
           },
           {
@@ -4207,34 +4598,34 @@
               "en": "JianXin Go visual identity guide"
             },
             "sub": {
+              "zh": "品牌设计指引 · 在线文档",
+              "en": "Brand design guide · Online doc"
+            }
+          },
+          {
+            "title": {
               "zh": "品牌标志应用规范",
               "en": "Brand mark usage guide"
+            },
+            "sub": {
+              "zh": "品牌设计指引 · 在线文档",
+              "en": "Brand design guide · Online doc"
             }
           },
           {
             "title": {
-              "zh": "IP 形象设计规范 V1.0",
-              "en": "IP character design spec V1.0"
+              "zh": "小程序物料设计指引",
+              "en": "Mini Program material design guide"
             },
             "sub": {
-              "zh": "IP 形象设计规范",
-              "en": "IP character design spec"
-            }
-          },
-          {
-            "title": {
-              "zh": "WeUI-Design 组件库",
-              "en": "WeUI-Design component library"
-            },
-            "sub": {
-              "zh": "Sketch / PS 组件库",
-              "en": "Sketch / PS component library"
+              "zh": "物料设计指引 · 在线文档",
+              "en": "Material design guide · Online doc"
             }
           }
         ],
         "dlPdf": {
-          "zh": "下载 PDF",
-          "en": "Download PDF"
+          "zh": "查看",
+          "en": "View"
         },
         "weuiTitle": {
           "zh": "WeUI-Design 与设计系统",
@@ -4244,6 +4635,176 @@
           "zh": "WeUI-Design 组件库：iOS PingFang SC / SF UI、Android NotoSans CJK SC / Roboto。",
           "en": "WeUI-Design component library: iOS PingFang SC / SF UI, Android NotoSans CJK SC / Roboto."
         },
+        "weuiGroups": [
+          {
+            "title": {
+              "zh": "表单类",
+              "en": "Form controls"
+            },
+            "items": [
+              {
+                "zh": "输入框",
+                "en": "Inputs"
+              },
+              {
+                "zh": "选择器",
+                "en": "Pickers"
+              },
+              {
+                "zh": "单选框",
+                "en": "Radio buttons"
+              },
+              {
+                "zh": "复选框",
+                "en": "Checkboxes"
+              },
+              {
+                "zh": "滑块",
+                "en": "Sliders"
+              },
+              {
+                "zh": "开关",
+                "en": "Switches"
+              },
+              {
+                "zh": "按钮",
+                "en": "Buttons"
+              },
+              {
+                "zh": "表格",
+                "en": "Tables"
+              }
+            ]
+          },
+          {
+            "title": {
+              "zh": "基础组件",
+              "en": "Basic components"
+            },
+            "items": [
+              {
+                "zh": "头像",
+                "en": "Avatars"
+              },
+              {
+                "zh": "加载",
+                "en": "Loaders"
+              },
+              {
+                "zh": "徽标",
+                "en": "Badges"
+              },
+              {
+                "zh": "布局",
+                "en": "Layout"
+              },
+              {
+                "zh": "列表",
+                "en": "Lists"
+              },
+              {
+                "zh": "面板",
+                "en": "Panels"
+              },
+              {
+                "zh": "文本",
+                "en": "Text"
+              },
+              {
+                "zh": "弹出层",
+                "en": "Pop-ups"
+              },
+              {
+                "zh": "图标",
+                "en": "Icons"
+              },
+              {
+                "zh": "颜色",
+                "en": "Colors"
+              },
+              {
+                "zh": "字体",
+                "en": "Fonts"
+              },
+              {
+                "zh": "容器",
+                "en": "Containers"
+              }
+            ]
+          },
+          {
+            "title": {
+              "zh": "操作反馈类",
+              "en": "Feedback"
+            },
+            "items": [
+              {
+                "zh": "提示",
+                "en": "Tips"
+              },
+              {
+                "zh": "确认框",
+                "en": "Confirm dialogs"
+              },
+              {
+                "zh": "加载框",
+                "en": "Loading dialogs"
+              },
+              {
+                "zh": "消息提示",
+                "en": "Toasts"
+              },
+              {
+                "zh": "操作菜单",
+                "en": "Action menus"
+              },
+              {
+                "zh": "弹层菜单",
+                "en": "Pop-up menus"
+              }
+            ]
+          },
+          {
+            "title": {
+              "zh": "导航类",
+              "en": "Navigation"
+            },
+            "items": [
+              {
+                "zh": "导航栏",
+                "en": "Nav bars"
+              },
+              {
+                "zh": "底部导航栏",
+                "en": "Tab bars"
+              },
+              {
+                "zh": "标签页",
+                "en": "Tabs"
+              },
+              {
+                "zh": "分段器",
+                "en": "Segmented controls"
+              }
+            ]
+          },
+          {
+            "title": {
+              "zh": "搜索类",
+              "en": "Search"
+            },
+            "items": [
+              {
+                "zh": "搜索栏",
+                "en": "Search bars"
+              },
+              {
+                "zh": "搜索框",
+                "en": "Search boxes"
+              }
+            ]
+          }
+        ],
         "swatchLabels": [
           {
             "zh": "主绿",
