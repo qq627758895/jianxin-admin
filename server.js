@@ -103,7 +103,8 @@ app.get('/api/docs', (req, res) => {
     { method: 'GET', path: '/api/platforms', desc: '已发布平台下载列表' },
     { method: 'GET', path: '/api/platforms/:key', desc: '单个平台下载详情（android/ios/harmony/windows/macos/linux/web）' },
     { method: 'GET', path: '/api/releases', desc: '已发布更新日志（最新在前）' },
-    { method: 'GET', path: '/api/products', desc: '已发布生态产品列表' },
+    { method: 'GET', path: '/api/products', desc: '已发布生态产品列表（含各产品 page 页面文案）' },
+    { method: 'GET', path: '/api/products/:id', desc: '单个生态产品（含 page 页面文案），id 为数字 1–20' },
     { method: 'GET', path: '/api/extras', desc: '已发布特色版本（手表版/车载版/输入法）' },
     { method: 'GET', path: '/api/pages/:key', desc: '单个内容页面（about/security/terms/rules/support/privacy）' },
     { method: 'GET', path: '/api/faqs', desc: '已发布常见问题' },
@@ -122,6 +123,11 @@ app.get('/api/platforms/:key', checkApiKey, (req, res) => {
 });
 app.get('/api/releases', checkApiKey, (req, res) => apiOk(res, '/api/releases', { releases: published(db.releases) }));
 app.get('/api/products', checkApiKey, (req, res) => apiOk(res, '/api/products', { products: published(db.products) }));
+app.get('/api/products/:id', checkApiKey, (req, res) => {
+  const p = published(db.products).find((x) => String(x.id) === req.params.id);
+  if (!p) { logApi('/api/products/' + req.params.id, 404, null); return res.status(404).json({ ok: false, error: 'product not found' }); }
+  apiOk(res, '/api/products/' + req.params.id, p);
+});
 app.get('/api/extras', checkApiKey, (req, res) => apiOk(res, '/api/extras', { extras: published(db.extras) }));
 app.get('/api/pages/:key', checkApiKey, (req, res) => {
   const p = published(db.pages).find((x) => x.key === req.params.key);
