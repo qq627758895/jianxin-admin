@@ -54,6 +54,23 @@ th{color:#666;background:#fafafa}.badge{display:inline-block;padding:2px 8px;bor
 
 <div id="editor"><div class="box"><h2 id="edTitle">编辑</h2><div id="edBody"></div>
 <div style="margin-top:16px"><button class="btn" onclick="saveEditor()">保存</button> <button class="btn ghost" onclick="closeEditor()">取消</button></div></div></div>
+<div id="pageEditor" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);overflow:auto;z-index:10">
+  <div class="box" style="max-width:860px;background:#fff;margin:40px auto;padding:24px;border-radius:12px">
+    <h2 id="pgTitle">页面内容</h2>
+    <p class="muted" id="pgSub"></p>
+    <div id="pgBody"></div>
+    <div id="pgJsonWrap" style="display:none;margin-top:12px">
+      <label>页面内容 JSON（直接编辑整个 page 对象；保存时校验格式）</label>
+      <textarea id="pgJson" style="min-height:300px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px"></textarea>
+    </div>
+    <div style="margin-top:16px">
+      <button class="btn" onclick="savePageEditor()">保存页面内容</button>
+      <button class="btn ghost" onclick="togglePageJson()">JSON 编辑</button>
+      <button class="btn ghost" onclick="resetPageEditor()">恢复为当前线上文案</button>
+      <button class="btn ghost" onclick="closePageEditor()">取消</button>
+    </div>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -162,6 +179,7 @@ async function showList(col){
       const badge = `<span class="badge ${it.status==='published'?'':'draft'}">${it.status==='published'?'已发布':'草稿'}</span>`;
       return `<tr>${cells}<td>${badge}</td><td style="white-space:nowrap">
         <button class="btn sm" onclick="openEditor('${col}',${it.id})">编辑</button>
+        ${col==='products'?`<button class="btn sm" onclick="openPageEditor(${it.id})">页面内容</button>`:''}
         <button class="btn sm ghost" onclick="moveItem('${col}',${it.id},'up')">↑</button>
         <button class="btn sm ghost" onclick="moveItem('${col}',${it.id},'down')">↓</button>
         <button class="btn sm ghost" onclick="toggleStatus('${col}',${it.id})">${it.status==='published'?'下线':'发布'}</button>
@@ -306,6 +324,186 @@ async function boot(){
 }
 boot();
 $('#pw').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+</script>
+<script>
+// ---------- 产品页面内容（page）编辑器 ----------
+// page 结构：单条文案为 {zh,en}，列表为数组，固定文案为纯字符串，链接带 route。
+// 结构化表单按 page 结构逐段渲染；复杂结构可用 JSON 编辑（带校验与恢复按钮）。
+const PG_LABELS = {
+  heroTitle:'横幅标题', heroSub:'横幅副标题', loginTitle:'登录卡标题', loginLinks:'登录链接',
+  annEmpty:'无公告提示', annMore:'更多公告', topCur:'顶栏当前项', topPartners:'顶栏合作伙伴', topIntl:'顶栏国际版',
+  navHome:'导航·首页', navGuide:'导航·接入指引', navProducts:'导航·产品中心', navSolutions:'导航·解决方案',
+  navDocs:'导航·文档中心', navCta:'导航按钮', capsTitle:'能力区标题', capsMore:'能力区查看更多', caps:'能力卡',
+  indsTitle:'行业区标题', inds:'行业', stepsTitle:'接入区标题', stepsCta:'接入按钮', steps:'接入步骤',
+  footCols:'页脚栏目', footQrTitle:'页脚二维码标题', footCopy:'页脚版权',
+  phoneHead:'手机样机标题', phoneDate:'手机样机日期', phoneMsgs:'手机样机消息', phoneInput:'手机样机输入框',
+  title:'标题', desc:'描述', label:'标签', route:'跳转目标', b:'加粗文字', s:'正文', head:'标题', date:'日期',
+  msgs:'消息', input:'输入框提示', links:'链接', items:'条目', more:'查看更多', empty:'空提示', sub:'副标题',
+  slogan:'标语', lead:'导语', note:'备注', intro:'介绍', name:'名称', text:'文本', content:'内容', body:'正文',
+  cols:'栏目', cards:'卡片', rows:'行', steps2:'步骤', sections:'段落', hero:'横幅', foot:'页脚', top:'顶栏',
+  nav:'导航', ann:'公告', phone:'手机样机', caps2:'能力', inds2:'行业', faq:'常见问题', hotline:'热线',
+  methods:'服务方式', report:'举报服务', courses:'课程', docs:'文档', entries:'入口', cats:'分类',
+  posts:'帖子', goods:'商品', cases:'案例', news:'动态', videos:'视频', resources:'资源', specs:'规格',
+  flow:'流程', types:'类型', places:'广告位', features:'功能', price:'价格', cta:'按钮', btn:'按钮',
+};
+function pgLabel(key){
+  if(PG_LABELS[key]) return PG_LABELS[key];
+  return String(key).replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
+}
+let pgProduct=null, pgOrig=null, pgWorking=null, pgShowJson=false;
+function pgIsTextPair(v){ return v && typeof v==='object' && !Array.isArray(v) && ('zh' in v || 'en' in v) && Object.keys(v).every(k=>k==='zh'||k==='en'); }
+function pgSetPath(obj, path, val){
+  const parts = path.split('.');
+  let cur = obj;
+  for(let i=0;i<parts.length-1;i++){
+    const k = parts[i], nk = parts[i+1];
+    const isIdx = /^\d+$/.test(nk);
+    if(/^\d+$/.test(k)){
+      const idx = Number(k);
+      if(cur[idx]==null) cur[idx] = isIdx?[]:{};
+      cur = cur[idx];
+    } else {
+      if(cur[k]==null) cur[k] = isIdx?[]:{};
+      cur = cur[k];
+    }
+  }
+  const last = parts[parts.length-1];
+  if(last==='route' && (val===''||val==null)) cur[last]=null;
+  else cur[last]=val;
+}
+function pgFieldHTML(label, path, val){
+  const isLong = typeof val==='string' && (val.length>100 || val.includes('\n'));
+  if(isLong) return `<label>${esc(label)}</label><textarea data-pg="${esc(path)}" oninput="pgOnInput(this)">${esc(val)}</textarea>`;
+  return `<label>${esc(label)}</label><input data-pg="${esc(path)}" value="${esc(val)}" oninput="pgOnInput(this)">`;
+}
+function pgOnInput(el){
+  const path = el.getAttribute('data-pg');
+  pgSetPath(pgWorking, path, el.value);
+}
+function pgRenderValue(key, val, path){
+  // 返回该字段的 HTML（递归）
+  if(pgIsTextPair(val)){
+    const zh = val.zh||'', en = val.en||'';
+    const long = zh.length>100 || zh.includes('\n') || en.length>100;
+    const ta = (p,v)=> long
+      ? `<label>${esc(p==='zh'?'中文':'English')}</label><textarea data-pg="${esc(path+'.'+p)}" oninput="pgOnInput(this)">${esc(v)}</textarea>`
+      : `<label>${esc(p==='zh'?'中文':'English')}</label><input data-pg="${esc(path+'.'+p)}" value="${esc(v)}" oninput="pgOnInput(this)">`;
+    return `<div style="border:1px solid #eee;border-radius:8px;padding:10px 12px;margin-bottom:10px"><b style="font-size:13px">${esc(pgLabel(key))}</b>${ta('zh',zh)}${ta('en',en)}</div>`;
+  }
+  if(Array.isArray(val)){
+    const items = val.map((it,idx)=>{
+      const inner = (it && typeof it==='object')
+        ? Object.keys(it).map(k=>pgRenderValue(k, it[k], path+'.'+idx+'.'+k)).join('')
+        : pgFieldHTML('值', path+'.'+idx, it==null?'':String(it));
+      return `<div style="border:1px solid #e2e2e2;border-radius:8px;padding:10px 12px;margin-bottom:10px;background:#fafafa">
+        <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">第 ${idx+1} 项</b>
+        <button class="btn sm danger" type="button" onclick="pgDelItem('${esc(path)}',${idx})">删除</button></div>${inner}</div>`;
+    }).join('');
+    return `<div style="margin-bottom:14px"><b style="font-size:14px">${esc(pgLabel(key))}</b> <span class="muted">（${val.length} 项）</span>${items}
+      <button class="btn sm ghost" type="button" onclick="pgAddItem('${esc(path)}')">+ 添加一项</button></div>`;
+  }
+  if(val && typeof val==='object'){
+    const inner = Object.keys(val).map(k=>pgRenderValue(k, val[k], path+'.'+k)).join('');
+    return `<div style="border-left:3px solid #07c160;padding-left:12px;margin-bottom:14px"><b style="font-size:14px">${esc(pgLabel(key))}</b>${inner}</div>`;
+  }
+  if(typeof val==='number'){
+    return `<label>${esc(pgLabel(key))}</label><input data-pg="${esc(path)}" type="number" value="${val}" oninput="pgOnInput(this)">`;
+  }
+  return pgFieldHTML(pgLabel(key), path, val==null?'':String(val));
+}
+function pgRenderForm(){
+  const body = $('#pgBody');
+  if(!pgWorking || typeof pgWorking!=='object' || Array.isArray(pgWorking)){
+    body.innerHTML = '<p class="muted">该产品暂无页面内容（page 为空）。请切换到 JSON 编辑，粘贴或编写 page 对象后保存。</p>';
+    return;
+  }
+  body.innerHTML = Object.keys(pgWorking).map(k=>pgRenderValue(k, pgWorking[k], k)).join('') || '<p class="muted">页面内容为空。</p>';
+}
+function pgCloneClear(v){
+  if(Array.isArray(v)) return v.map(pgCloneClear);
+  if(v && typeof v==='object'){
+    const o={};
+    for(const k of Object.keys(v)) o[k]=pgCloneClear(v[k]);
+    return o;
+  }
+  return '';
+}
+function pgAddItem(path){
+  const parts = path.split('.');
+  let arr = pgWorking;
+  for(const k of parts) arr = arr[k];
+  if(!Array.isArray(arr)) return;
+  let tpl;
+  if(arr.length>0) tpl = pgCloneClear(arr[0]);
+  else tpl = {title:{zh:'',en:''}};
+  arr.push(tpl);
+  pgRenderForm();
+}
+function pgDelItem(path, idx){
+  const parts = path.split('.');
+  let arr = pgWorking;
+  for(const k of parts) arr = arr[k];
+  if(!Array.isArray(arr)) return;
+  if(!confirm('确定删除这一项吗？')) return;
+  arr.splice(idx,1);
+  pgRenderForm();
+}
+function openPageEditor(id){
+  const it = listCache.find(x=>x.id===id);
+  if(!it){ toast('找不到该产品'); return; }
+  pgProduct = it;
+  pgOrig = it.page ? JSON.parse(JSON.stringify(it.page)) : null;
+  pgWorking = it.page ? JSON.parse(JSON.stringify(it.page)) : {};
+  pgShowJson = false;
+  $('#pgTitle').textContent = '页面内容 · ' + (it.name||('产品 '+id));
+  $('#pgSub').textContent = '内容来自该产品的 page 字段，保存后公开 API 立即返回新值，官网子页随之更新。结构化表单按 page 字段逐段编辑；复杂结构可切换到 JSON 编辑。';
+  $('#pgJsonWrap').style.display='none';
+  pgRenderForm();
+  $('#pageEditor').style.display='block';
+}
+function closePageEditor(){ $('#pageEditor').style.display='none'; pgProduct=null; pgWorking=null; pgOrig=null; }
+function togglePageJson(){
+  pgShowJson = !pgShowJson;
+  const wrap = $('#pgJsonWrap');
+  if(pgShowJson){
+    $('#pgJson').value = JSON.stringify(pgWorking, null, 2);
+    wrap.style.display='block';
+    $('#pgBody').style.display='none';
+  } else {
+    const raw = $('#pgJson').value.trim();
+    if(raw){
+      try{ pgWorking = JSON.parse(raw); }
+      catch(e){ alert('JSON 格式错误：'+e.message); return; }
+    }
+    wrap.style.display='none';
+    $('#pgBody').style.display='block';
+    pgRenderForm();
+  }
+}
+function resetPageEditor(){
+  if(!confirm('确定恢复为当前线上文案吗？本次未保存的修改将丢失。')) return;
+  pgWorking = pgOrig ? JSON.parse(JSON.stringify(pgOrig)) : {};
+  if(pgShowJson){ $('#pgJson').value = JSON.stringify(pgWorking, null, 2); }
+  else pgRenderForm();
+  toast('已恢复为当前线上文案');
+}
+async function savePageEditor(){
+  if(!pgProduct) return;
+  let page = pgWorking;
+  if(pgShowJson){
+    const raw = $('#pgJson').value.trim();
+    if(raw===''){ page = {}; }
+    else {
+      try{ page = JSON.parse(raw); }
+      catch(e){ alert('JSON 格式错误：'+e.message); return; }
+    }
+  }
+  if(!page || typeof page!=='object' || Array.isArray(page)){ alert('page 必须是一个对象'); return; }
+  try{
+    await api('/api/admin/products/'+pgProduct.id, {method:'PUT', body:JSON.stringify({page})});
+    closePageEditor(); toast('页面内容已保存'); showList('products');
+  }catch(e){ alert('保存失败：'+e.message); }
+}
 </script>
 </body>
 </html>
