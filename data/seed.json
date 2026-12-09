@@ -2302,8 +2302,8 @@
           {
             "num": "1",
             "title": {
-              "zh": "关注表情开放平台",
-              "en": "Follow the Sticker Platform"
+              "zh": "注册",
+              "en": "Register"
             },
             "desc": {
               "zh": "了解平台最新动态",
@@ -2369,6 +2369,10 @@
             "artist": {
               "zh": "待配置",
               "en": "To be configured"
+            },
+            "badge": {
+              "zh": "优秀案例",
+              "en": "Featured"
             }
           },
           {
