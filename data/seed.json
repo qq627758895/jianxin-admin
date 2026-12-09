@@ -4105,28 +4105,16 @@
           "en": "Connect to create value"
         },
         "heroSub": {
-          "zh": "AI助力智能办公",
-          "en": "AI-powered smart office"
-        },
-        "heroDownload": {
-          "zh": "下载",
-          "en": "Download"
-        },
-        "heroLogin": {
-          "zh": "企业登录",
-          "en": "Business sign-in"
-        },
-        "heroRegister": {
-          "zh": "注册",
-          "en": "Register"
+          "zh": "智能连接创造更大的价值",
+          "en": "Connect intelligently to create greater value"
         },
         "capTitle": {
           "zh": "产品功能",
           "en": "Features"
         },
         "aiTitle": {
-          "zh": "AI 功能",
-          "en": "AI features"
+          "zh": "AI助力智能办公",
+          "en": "AI-powered smart office"
         },
         "aiItems": [
           {
@@ -4217,8 +4205,8 @@
           "en": "Certification details are maintained in the admin platform."
         },
         "officeTitle": {
-          "zh": "智能办公",
-          "en": "Smart office"
+          "zh": "效率与办公",
+          "en": "Efficiency & office"
         },
         "officeBlocks": [
           {
@@ -4372,6 +4360,14 @@
           {
             "zh": "升级维护简单：可视化自助升级",
             "en": "Simple upgrades: visual self-service upgrades"
+          },
+          {
+            "zh": "安全合规",
+            "en": "Security & compliance"
+          },
+          {
+            "zh": "信创适配",
+            "en": "IT innovation ready"
           }
         ],
         "casesTitle": {
@@ -4387,20 +4383,20 @@
           "en": "Download JianXin for Work"
         },
         "dlWin": {
-          "zh": "Windows 版",
-          "en": "Windows"
+          "zh": "Windows 点击下载",
+          "en": "Download for Windows"
         },
         "dlMac": {
-          "zh": "macOS 版",
-          "en": "macOS"
+          "zh": "macOS 点击下载",
+          "en": "Download for macOS"
         },
         "dlAndroid": {
-          "zh": "Android 版",
-          "en": "Android"
+          "zh": "Android 扫描二维码下载",
+          "en": "Scan QR to download for Android"
         },
         "dlIos": {
-          "zh": "iOS 版",
-          "en": "iOS"
+          "zh": "iOS 扫描二维码下载",
+          "en": "Scan QR to download for iOS"
         },
         "iosNote": {
           "zh": "iOS 版请在首页扫码下载。",
@@ -4474,7 +4470,316 @@
             "zh": "品牌视频",
             "en": "Brand video"
           }
-        ]
+        ],
+        "heroCta": {
+          "zh": "立即注册",
+          "en": "Register now"
+        },
+        "aiOverviewDesc": {
+          "zh": "智能助理、智能机器人、智能搜索与总结，AI 助力高效办公。",
+          "en": "Smart assistant, bots, search and summaries — AI-powered work."
+        },
+        "oaOverviewDesc": {
+          "zh": "智能文档、邮件、日程、会议、审批等协作工具与 OA 应用。",
+          "en": "Smart docs, mail, calendar, meetings and approvals."
+        },
+        "collabTitle": {
+          "zh": "内外协作",
+          "en": "Internal & external collaboration"
+        },
+        "connectTabs": [
+          {
+            "zh": "客户联系",
+            "en": "Customer contacts"
+          },
+          {
+            "zh": "客户群",
+            "en": "Customer groups"
+          },
+          {
+            "zh": "客户朋友圈",
+            "en": "Customer Moments"
+          },
+          {
+            "zh": "简信客服",
+            "en": "JianXin support"
+          },
+          {
+            "zh": "企业名片",
+            "en": "Business cards"
+          },
+          {
+            "zh": "上下游",
+            "en": "Upstream & downstream"
+          },
+          {
+            "zh": "更多能力",
+            "en": "More capabilities"
+          }
+        ],
+        "openTabs": [
+          {
+            "zh": "AI能力",
+            "en": "AI capabilities"
+          },
+          {
+            "zh": "更多能力",
+            "en": "More capabilities"
+          }
+        ],
+        "openCapItems": [
+          {
+            "zh": "消息",
+            "en": "Messages"
+          },
+          {
+            "zh": "邮件",
+            "en": "Mail"
+          },
+          {
+            "zh": "文档",
+            "en": "Docs"
+          },
+          {
+            "zh": "表格",
+            "en": "Sheets"
+          },
+          {
+            "zh": "智能表格",
+            "en": "Smart sheets"
+          },
+          {
+            "zh": "智能文档",
+            "en": "Smart docs"
+          },
+          {
+            "zh": "待办",
+            "en": "To-dos"
+          },
+          {
+            "zh": "日程",
+            "en": "Calendar"
+          },
+          {
+            "zh": "会议",
+            "en": "Meetings"
+          },
+          {
+            "zh": "微盘",
+            "en": "Drive"
+          },
+          {
+            "zh": "通讯录",
+            "en": "Contacts"
+          }
+        ],
+        "deployCta": {
+          "zh": "立即使用",
+          "en": "Start now"
+        },
+        "footerCols": [
+          {
+            "title": {
+              "zh": "企业简信服务",
+              "en": "JianXin Work services"
+            },
+            "links": [
+              {
+                "label": {
+                  "zh": "开发者中心",
+                  "en": "Developer center"
+                },
+                "route": "product:18"
+              },
+              {
+                "label": {
+                  "zh": "API/SDK",
+                  "en": "API/SDK"
+                },
+                "route": "product:18"
+              },
+              {
+                "label": {
+                  "zh": "简信客服",
+                  "en": "JianXin support"
+                },
+                "route": "page:support"
+              },
+              {
+                "label": {
+                  "zh": "私有部署",
+                  "en": "Private deployment"
+                },
+                "scroll": "work-deploy"
+              }
+            ]
+          },
+          {
+            "title": {
+              "zh": "第三方服务",
+              "en": "Third-party services"
+            },
+            "links": [
+              {
+                "label": {
+                  "zh": "服务商官网",
+                  "en": "Provider site"
+                },
+                "route": "product:11"
+              },
+              {
+                "label": {
+                  "zh": "第三方应用",
+                  "en": "Third-party apps"
+                },
+                "route": "product:11"
+              }
+            ]
+          },
+          {
+            "title": {
+              "zh": "智慧硬件",
+              "en": "Smart hardware"
+            },
+            "links": [
+              {
+                "label": {
+                  "zh": "智慧考勤",
+                  "en": "Smart attendance"
+                },
+                "route": "product:16"
+              },
+              {
+                "label": {
+                  "zh": "智慧会议",
+                  "en": "Smart meetings"
+                },
+                "route": "product:16"
+              },
+              {
+                "label": {
+                  "zh": "智慧打印",
+                  "en": "Smart printing"
+                },
+                "route": "product:16"
+              }
+            ]
+          },
+          {
+            "title": {
+              "zh": "学习与帮助",
+              "en": "Learn & help"
+            },
+            "links": [
+              {
+                "label": {
+                  "zh": "学习园地",
+                  "en": "Academy"
+                },
+                "route": "product:13"
+              },
+              {
+                "label": {
+                  "zh": "使用手册",
+                  "en": "User manual"
+                },
+                "route": "product:18"
+              },
+              {
+                "label": {
+                  "zh": "帮助中心",
+                  "en": "Help center"
+                },
+                "route": "product:19"
+              }
+            ]
+          },
+          {
+            "title": {
+              "zh": "更多",
+              "en": "More"
+            },
+            "links": [
+              {
+                "label": {
+                  "zh": "客户案例",
+                  "en": "Customer cases"
+                },
+                "scroll": "work-cases"
+              },
+              {
+                "label": {
+                  "zh": "安全中心",
+                  "en": "Security center"
+                },
+                "route": "page:security"
+              },
+              {
+                "label": {
+                  "zh": "国际化支持",
+                  "en": "Global support"
+                },
+                "scroll": "work-global"
+              }
+            ]
+          },
+          {
+            "title": {
+              "zh": "联系我们",
+              "en": "Contact us"
+            },
+            "links": [
+              {
+                "label": {
+                  "zh": "客服中心",
+                  "en": "Support"
+                },
+                "route": "page:support"
+              },
+              {
+                "label": {
+                  "zh": "关于简信",
+                  "en": "About JianXin"
+                },
+                "route": "page:about"
+              }
+            ]
+          }
+        ],
+        "footerBottomLinks": [
+          {
+            "label": {
+              "zh": "关于简信",
+              "en": "About JianXin"
+            },
+            "route": "page:about"
+          },
+          {
+            "label": {
+              "zh": "服务条款",
+              "en": "Terms"
+            },
+            "route": "page:terms"
+          },
+          {
+            "label": {
+              "zh": "使用规范",
+              "en": "Rules"
+            },
+            "route": "page:rules"
+          },
+          {
+            "label": {
+              "zh": "隐私保护指引",
+              "en": "Privacy policy"
+            },
+            "route": "page:privacy"
+          }
+        ],
+        "footerCopy": {
+          "zh": "jianim.com · Copyright © 2024 - 2026 JianXin. All Rights Reserved.",
+          "en": "jianim.com · Copyright © 2024 - 2026 JianXin. All Rights Reserved."
+        }
       }
     },
     {
