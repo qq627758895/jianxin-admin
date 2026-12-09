@@ -5730,20 +5730,44 @@
       "page": {
         "advNotes": [
           {
-            "en": "Reach across the social ecosystem",
-            "zh": "社交生态触达"
+            "title": {
+              "en": "Reach across the social ecosystem",
+              "zh": "社交生态触达"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
           },
           {
-            "en": "Interactive social formats",
-            "zh": "社交互动形式"
+            "title": {
+              "en": "Interactive social formats",
+              "zh": "社交互动形式"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
           },
           {
-            "en": "From public reach to private traffic",
-            "zh": "公域到私域"
+            "title": {
+              "en": "From public reach to private traffic",
+              "zh": "公域到私域"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
           },
           {
-            "en": "Industry-specific performance plans",
-            "zh": "按行业的效果方案"
+            "title": {
+              "en": "Industry-specific performance plans",
+              "zh": "按行业的效果方案"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
           }
         ],
         "advTitle": {
@@ -5929,7 +5953,117 @@
             "en": "Content that opens a wider world",
             "zh": "内容传播，打开更广阔的世界"
           }
-        ]
+        ],
+        "creatorTypes": [
+          {
+            "title": {
+              "zh": "公众号创作者",
+              "en": "Official Account creators"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
+          },
+          {
+            "title": {
+              "zh": "视频号创作者",
+              "en": "Channels creators"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
+          },
+          {
+            "title": {
+              "zh": "小程序开发者",
+              "en": "Mini Program developers"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
+          },
+          {
+            "title": {
+              "zh": "小游戏开发者",
+              "en": "Mini Game developers"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
+          }
+        ],
+        "growthTitle": {
+          "zh": "选择专业增长方案，实现专属营销诉求",
+          "en": "Pick a professional growth plan for your marketing goals"
+        },
+        "growthPlans": [
+          {
+            "title": {
+              "zh": "待配置",
+              "en": "Pending"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
+          },
+          {
+            "title": {
+              "zh": "待配置",
+              "en": "Pending"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
+          }
+        ],
+        "footerLinks": [
+          {
+            "label": {
+              "zh": "关于简信",
+              "en": "About JianXin"
+            },
+            "route": "page:about"
+          },
+          {
+            "label": {
+              "zh": "服务条款",
+              "en": "Terms of Service"
+            },
+            "route": "page:terms"
+          },
+          {
+            "label": {
+              "zh": "客服中心",
+              "en": "Support"
+            },
+            "route": "page:support"
+          },
+          {
+            "label": {
+              "zh": "隐私保护指引",
+              "en": "Privacy"
+            },
+            "route": "page:privacy"
+          }
+        ],
+        "footerCopy": {
+          "zh": "Copyright © 2024 - 2026 JianXin. All Rights Reserved.",
+          "en": "Copyright © 2024 - 2026 JianXin. All Rights Reserved."
+        },
+        "footerEmail": {
+          "zh": "待配置",
+          "en": "Pending"
+        },
+        "footerHours": {
+          "zh": "待配置",
+          "en": "Pending"
+        }
       }
     },
     {
