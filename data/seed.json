@@ -5338,7 +5338,11 @@
             "zh": "圆角 8 / 12 / 6",
             "en": "Radius 8 / 12 / 6"
           }
-        ]
+        ],
+        "sideCurrent": {
+          "zh": "品牌资源",
+          "en": "Brand resources"
+        }
       }
     },
     {
