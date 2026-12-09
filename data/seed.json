@@ -2924,6 +2924,22 @@
         "footerNote": {
           "zh": "客服联系方式待配置。",
           "en": "Support contact pending."
+        },
+        "casesPrompt": {
+          "zh": "轻触以下品牌，查看案例",
+          "en": "Tap a brand below to view cases"
+        },
+        "footerPhone": {
+          "zh": "待配置",
+          "en": "Pending"
+        },
+        "footerEmail": {
+          "zh": "待配置",
+          "en": "Pending"
+        },
+        "footerHours": {
+          "zh": "待配置",
+          "en": "Pending"
         }
       }
     },
