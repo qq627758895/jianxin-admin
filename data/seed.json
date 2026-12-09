@@ -3334,20 +3334,44 @@
         },
         "lowBarrier": [
           {
-            "zh": "可视化开发",
-            "en": "Visual development"
+            "title": {
+              "zh": "可视化开发",
+              "en": "Visual development"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
           },
           {
-            "zh": "实时测试",
-            "en": "Real-time testing"
+            "title": {
+              "zh": "实时测试",
+              "en": "Real-time testing"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
           },
           {
-            "zh": "数据分析",
-            "en": "Analytics"
+            "title": {
+              "zh": "数据分析",
+              "en": "Analytics"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
           },
           {
-            "zh": "开放接口",
-            "en": "Open APIs"
+            "title": {
+              "zh": "开放接口",
+              "en": "Open APIs"
+            },
+            "desc": {
+              "zh": "待配置",
+              "en": "Pending"
+            }
           }
         ],
         "mobileTitle": {
@@ -3481,14 +3505,20 @@
         "bindChips": [
           {
             "label": {
+              "zh": "公众号",
+              "en": "Official Accounts"
+            }
+          },
+          {
+            "label": {
               "zh": "小程序",
               "en": "Mini Programs"
             }
           },
           {
             "label": {
-              "zh": "公众号",
-              "en": "Official Accounts"
+              "zh": "企业简信",
+              "en": "JianXin for Work"
             }
           },
           {
@@ -3506,14 +3536,47 @@
               "zh": "开放接口",
               "en": "Open APIs"
             }
+          }
+        ],
+        "aiToolsTag": {
+          "zh": "全面升级",
+          "en": "Fully upgraded"
+        },
+        "weknoraGithub": {
+          "zh": "Github",
+          "en": "GitHub"
+        },
+        "weknoraIntroBtn": {
+          "zh": "查看介绍",
+          "en": "Learn more"
+        },
+        "footerLinks": [
+          {
+            "label": {
+              "zh": "关于简信",
+              "en": "About JianXin"
+            },
+            "route": "page:about"
           },
           {
             "label": {
-              "zh": "企业简信",
-              "en": "JianXin for Work"
-            }
+              "zh": "服务条款",
+              "en": "Terms of Service"
+            },
+            "route": "page:terms"
+          },
+          {
+            "label": {
+              "zh": "隐私政策",
+              "en": "Privacy Policy"
+            },
+            "route": "page:privacy"
           }
-        ]
+        ],
+        "footerCopy": {
+          "zh": "jianim.com · Copyright © 2024 - 2026 JianXin. All Rights Reserved.",
+          "en": "jianim.com · Copyright © 2024 - 2026 JianXin. All Rights Reserved."
+        }
       }
     },
     {
