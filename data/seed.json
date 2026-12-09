@@ -6234,8 +6234,12 @@
           "zh": "没有找到相关文档分类"
         },
         "searchPlaceholder": {
-          "en": "Search docs, e.g. Mini Programs, Pay, Channels",
-          "zh": "搜索文档分类，如：小程序、支付、视频号"
+          "zh": "搜索内容",
+          "en": "Search docs"
+        },
+        "docTitle": {
+          "zh": "简信开放文档",
+          "en": "JianXin Open Docs"
         }
       }
     },
