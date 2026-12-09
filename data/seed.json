@@ -4835,10 +4835,6 @@
           "zh": "我已阅读并同意社区交流专区服务协议",
           "en": "I have read and agree to the community discussion service agreement"
         },
-        "loginCta": {
-          "zh": "扫码登录",
-          "en": "Scan to sign in"
-        },
         "catsTitle": {
           "zh": "课程目录",
           "en": "Course catalog"
@@ -4916,7 +4912,48 @@
               "en": "Framework, components, APIs, server APIs, DevTools, cloud hosting, cloud dev & AI"
             }
           }
-        ]
+        ],
+        "footerLinks": [
+          {
+            "label": {
+              "zh": "关于简信",
+              "en": "About JianXin"
+            },
+            "route": "page:about"
+          },
+          {
+            "label": {
+              "zh": "运营规范",
+              "en": "Rules"
+            },
+            "route": "page:rules"
+          },
+          {
+            "label": {
+              "zh": "文档中心",
+              "en": "Docs"
+            },
+            "route": "product:18"
+          },
+          {
+            "label": {
+              "zh": "客服中心",
+              "en": "Support"
+            },
+            "route": "page:support"
+          },
+          {
+            "label": {
+              "zh": "隐私保护指引",
+              "en": "Privacy policy"
+            },
+            "route": "page:privacy"
+          }
+        ],
+        "footerCopy": {
+          "zh": "jianim.com · Copyright © 2024 - 2026 JianXin. All Rights Reserved.",
+          "en": "jianim.com · Copyright © 2024 - 2026 JianXin. All Rights Reserved."
+        }
       }
     },
     {
