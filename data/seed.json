@@ -3719,6 +3719,47 @@
         "contentTitle": {
           "zh": "社区内容",
           "en": "What’s in the community"
+        },
+        "footerLinks": [
+          {
+            "label": {
+              "zh": "关于简信",
+              "en": "About JianXin"
+            },
+            "route": "page:about"
+          },
+          {
+            "label": {
+              "zh": "运营规范",
+              "en": "Operating rules"
+            },
+            "route": "page:rules"
+          },
+          {
+            "label": {
+              "zh": "文档中心",
+              "en": "Docs center"
+            },
+            "route": "product:18"
+          },
+          {
+            "label": {
+              "zh": "客服中心",
+              "en": "Support"
+            },
+            "route": "page:support"
+          },
+          {
+            "label": {
+              "zh": "隐私保护指引",
+              "en": "Privacy policy"
+            },
+            "route": "page:privacy"
+          }
+        ],
+        "footerCopy": {
+          "zh": "jianim.com · Copyright © 2024 - 2026 JianXin. All Rights Reserved.",
+          "en": "jianim.com · Copyright © 2024 - 2026 JianXin. All Rights Reserved."
         }
       }
     },
