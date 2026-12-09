@@ -6503,7 +6503,134 @@
             },
             "route": "page:support"
           }
-        ]
+        ],
+        "cats": [
+          {
+            "title": {
+              "zh": "热门问题",
+              "en": "Hot questions"
+            }
+          },
+          {
+            "title": {
+              "zh": "简信功能使用",
+              "en": "Using JianXin"
+            }
+          },
+          {
+            "title": {
+              "zh": "登录与绑定",
+              "en": "Sign-in & linking"
+            }
+          },
+          {
+            "title": {
+              "zh": "账号与安全",
+              "en": "Account & security"
+            }
+          },
+          {
+            "title": {
+              "zh": "电脑版简信",
+              "en": "JianXin for desktop"
+            }
+          },
+          {
+            "title": {
+              "zh": "表情开放平台",
+              "en": "Sticker platform"
+            }
+          }
+        ],
+        "hotQs": [
+          {
+            "title": {
+              "zh": "怎么把聊天记录迁移至附近的手机",
+              "en": "How to move chat history to a nearby phone"
+            },
+            "cat": 1
+          },
+          {
+            "title": {
+              "zh": "怎么使用简信 for Windows 聊天记录备份恢复",
+              "en": "How to back up and restore chat history in JianXin for Windows"
+            },
+            "cat": 4
+          },
+          {
+            "title": {
+              "zh": "如何在登录情况下修改简信密码",
+              "en": "How to change your JianXin password while signed in"
+            },
+            "cat": 2
+          },
+          {
+            "title": {
+              "zh": "简信绑定关系操作方法",
+              "en": "How to manage JianXin account linking"
+            },
+            "cat": 2
+          },
+          {
+            "title": {
+              "zh": "简信“附近的人”常见问题",
+              "en": "FAQs about People Nearby in JianXin"
+            },
+            "cat": 1
+          },
+          {
+            "title": {
+              "zh": "简信号设置/修改",
+              "en": "How to set or change your JianXin ID"
+            },
+            "cat": 3
+          },
+          {
+            "title": {
+              "zh": "简信登录需要安全验证怎么办",
+              "en": "What to do when JianXin sign-in needs security verification"
+            },
+            "cat": 2
+          },
+          {
+            "title": {
+              "zh": "关于简信通讯录黑名单常见问题",
+              "en": "FAQs about the contacts blacklist in JianXin"
+            },
+            "cat": 3
+          },
+          {
+            "title": {
+              "zh": "如何找回简信账号",
+              "en": "How to recover your JianXin account"
+            },
+            "cat": 3
+          },
+          {
+            "title": {
+              "zh": "简信密码忘记了怎么找回",
+              "en": "What to do if you forgot your JianXin password"
+            },
+            "cat": 3
+          }
+        ],
+        "searchPh": {
+          "zh": "请输入产品或相关问题",
+          "en": "Search for a product or question"
+        },
+        "loginBtn": {
+          "zh": "登录",
+          "en": "Log in"
+        },
+        "heroTitle": {
+          "zh": "简信",
+          "en": "JianXin"
+        },
+        "footerCopy": "Copyright © 2024 - 2026 JianXin. All Rights Reserved.",
+        "emptyText": {
+          "zh": "该分类下暂无问题",
+          "en": "No questions in this category yet"
+        }
       }
     }
   ],
