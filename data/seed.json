@@ -5676,6 +5676,14 @@
         "stepsTitle": {
           "en": "Onboarding",
           "zh": "接入流程"
+        },
+        "heroTitle": {
+          "zh": "使用简信触达\n身边的每一个角落",
+          "en": "Use JianXin to reach\nevery corner around you"
+        },
+        "heroSub": {
+          "zh": "使用简信控制设备 | 通过设备进行视频号直播",
+          "en": "Control devices with JianXin | Go live on Channels from your devices"
         }
       }
     },
