@@ -3804,22 +3804,6 @@
         ]
       ],
       "page": {
-        "navHome": {
-          "zh": "首页",
-          "en": "Home"
-        },
-        "navAll": {
-          "zh": "全部服务",
-          "en": "All services"
-        },
-        "navPromo": {
-          "zh": "优惠活动",
-          "en": "Promotions"
-        },
-        "navJoin": {
-          "zh": "服务商入驻",
-          "en": "Become a provider"
-        },
         "searchPh": {
           "zh": "搜索服务，如：小程序开发、代运营",
           "en": "Search services, e.g. Mini Program development"
@@ -3979,7 +3963,64 @@
               "en": "Contracts & signing"
             }
           }
-        ]
+        ],
+        "navCommunity": {
+          "zh": "社区",
+          "en": "Community"
+        },
+        "navDocs": {
+          "zh": "文档",
+          "en": "Docs"
+        },
+        "navSupport": {
+          "zh": "官方客服",
+          "en": "Official support"
+        },
+        "navProvider": {
+          "zh": "我是服务商",
+          "en": "I'm a provider"
+        },
+        "footerLinks": [
+          {
+            "label": {
+              "zh": "关于简信",
+              "en": "About JianXin"
+            },
+            "route": "page:about"
+          },
+          {
+            "label": {
+              "zh": "运营规范",
+              "en": "Operating rules"
+            },
+            "route": "page:rules"
+          },
+          {
+            "label": {
+              "zh": "文档中心",
+              "en": "Docs center"
+            },
+            "route": "product:18"
+          },
+          {
+            "label": {
+              "zh": "客服中心",
+              "en": "Support"
+            },
+            "route": "page:support"
+          },
+          {
+            "label": {
+              "zh": "隐私保护指引",
+              "en": "Privacy policy"
+            },
+            "route": "page:privacy"
+          }
+        ],
+        "footerCopy": {
+          "zh": "jianim.com · Copyright © 2024 - 2026 JianXin. All Rights Reserved.",
+          "en": "jianim.com · Copyright © 2024 - 2026 JianXin. All Rights Reserved."
+        }
       }
     },
     {
