@@ -957,14 +957,14 @@
                   "zh": "开发文档（商户）",
                   "en": "Docs (merchants)"
                 },
-                "route": "product:18"
+                "route": "doccat:6"
               },
               {
                 "label": {
                   "zh": "开发文档（合作伙伴）",
                   "en": "Docs (partners)"
                 },
-                "route": "product:18"
+                "route": "doccat:6"
               },
               {
                 "label": {
@@ -1153,7 +1153,7 @@
                   "zh": "开发文档",
                   "en": "Developer docs"
                 },
-                "route": "product:18"
+                "route": "doccat:2"
               },
               {
                 "label": {
@@ -1193,7 +1193,7 @@
                   "zh": "开发文档",
                   "en": "Developer docs"
                 },
-                "route": "product:18"
+                "route": "doccat:2"
               },
               {
                 "label": {
@@ -1261,7 +1261,7 @@
                   "zh": "小程序开发文档",
                   "en": "Mini Program docs"
                 },
-                "route": "product:18"
+                "route": "doccat:2"
               },
               {
                 "label": {
@@ -1406,7 +1406,7 @@
                   "zh": "小程序开发文档",
                   "en": "Mini Program docs"
                 },
-                "route": "product:18"
+                "route": "doccat:0"
               },
               {
                 "label": {
@@ -1834,7 +1834,7 @@
               "zh": "官方文档",
               "en": "Documentation"
             },
-            "route": "product:18"
+            "route": "doccat:1"
           }
         ],
         "creativeTitle": {
@@ -3678,7 +3678,7 @@
               "zh": "文档",
               "en": "Docs"
             },
-            "route": "product:18"
+            "route": "doccat:4"
           }
         ],
         "loginTitle": {
@@ -3764,7 +3764,7 @@
               "zh": "文档中心",
               "en": "Docs center"
             },
-            "route": "product:18"
+            "route": "doccat:4"
           },
           {
             "label": {
@@ -4024,7 +4024,7 @@
               "zh": "文档中心",
               "en": "Docs center"
             },
-            "route": "product:18"
+            "route": "doccat:4"
           },
           {
             "label": {
@@ -4496,7 +4496,7 @@
               "zh": "官方文档",
               "en": "Documentation"
             },
-            "route": "product:18"
+            "route": "doccat:5"
           },
           {
             "label": {
@@ -4701,14 +4701,14 @@
                   "zh": "开发者中心",
                   "en": "Developer center"
                 },
-                "route": "product:18"
+                "route": "doccat:5"
               },
               {
                 "label": {
                   "zh": "API/SDK",
                   "en": "API/SDK"
                 },
-                "route": "product:18"
+                "route": "doccat:5"
               },
               {
                 "label": {
@@ -4795,7 +4795,7 @@
                   "zh": "使用手册",
                   "en": "User manual"
                 },
-                "route": "product:18"
+                "route": "doccat:5"
               },
               {
                 "label": {
@@ -5045,7 +5045,7 @@
               "zh": "文档中心",
               "en": "Docs"
             },
-            "route": "product:18"
+            "route": "doccat:11"
           },
           {
             "label": {
@@ -6352,7 +6352,405 @@
         "docTitle": {
           "zh": "简信开放文档",
           "en": "JianXin Open Docs"
-        }
+        },
+        "docs": [
+          {
+            "cat": 0,
+            "title": {
+              "zh": "小程序快速开始",
+              "en": "Mini Programs quick start"
+            },
+            "body": {
+              "zh": "第一步，在管理平台注册开发者账号并创建小程序，填写名称与类目。\n\n第二步，下载并安装开发者工具，导入项目后编写第一个页面：页面结构、样式与逻辑分别放在对应的文件里。\n\n第三步，在工具里点击预览，用手机扫码在真机上查看效果；确认无误后点击上传，提交审核，通过后即可发布。",
+              "en": "First, register a developer account in the admin platform and create a Mini Program, filling in its name and category.\n\nNext, download and install the developer tools, import the project, and write your first page: structure, styles and logic each live in their own files.\n\nThen click Preview in the tools and scan the code with your phone to test on a real device. When everything looks right, upload the build and submit it for review; once approved, it can be published."
+            }
+          },
+          {
+            "cat": 0,
+            "title": {
+              "zh": "小程序核心指南",
+              "en": "Mini Programs core guide"
+            },
+            "body": {
+              "zh": "小程序由多个页面组成，每个页面包含结构、样式、逻辑与配置四部分。\n\n数据通过绑定渲染到页面，事件处理函数响应用户操作；页面之间通过路由跳转，并可携带参数。\n\n常用能力包括网络请求、本地存储、位置与扫码等接口，调用前请先在配置中声明所需权限。云开发可把数据与文件直接托管在云端，免去自建服务器。",
+              "en": "A Mini Program is made of pages, each with four parts: structure, styles, logic and configuration.\n\nData is bound to the page for rendering, event handlers respond to user actions, and pages navigate to each other through routing with parameters.\n\nCommon capabilities include network requests, local storage, location and scanning; declare the permissions you need in the configuration before calling them. Cloud development hosts data and files in the cloud, so you don't need your own server."
+            }
+          },
+          {
+            "cat": 0,
+            "title": {
+              "zh": "小程序常见问题",
+              "en": "Mini Programs FAQ"
+            },
+            "body": {
+              "zh": "问：真机预览打不开怎么办？\n答：检查手机与电脑是否在同一网络，并确认已在开发者工具中开启预览权限。\n\n问：接口调用失败怎么办？\n答：先确认域名已加入合法域名列表，再检查网络请求参数与返回码。\n\n问：提交审核后多久有结果？\n答：审核进度可在管理平台查看，审核期间请勿重复提交。\n\n问：如何更新已发布的小程序？\n答：修改代码后重新上传并提交审核，审核通过后新版本自动生效。",
+              "en": "Q: The real-device preview won't open. What should I do?\nA: Check that your phone and computer are on the same network, and confirm preview permission is enabled in the developer tools.\n\nQ: An API call failed. What should I check?\nA: Make sure the domain is added to the allowed domain list, then check the request parameters and response code.\n\nQ: How long does review take after submission?\nA: Review progress is visible in the admin platform. Please don't submit repeatedly while a review is in progress.\n\nQ: How do I update a published Mini Program?\nA: Edit the code, upload again and submit for review. The new version takes effect automatically once approved."
+            }
+          },
+          {
+            "cat": 1,
+            "title": {
+              "zh": "小游戏快速开始",
+              "en": "Mini Games quick start"
+            },
+            "body": {
+              "zh": "第一步，在管理平台创建小游戏，填写名称与类目。\n\n第二步，下载开发者工具并导入项目，编写游戏主循环：每帧更新状态并绘制画面，资源建议提前加载。\n\n第三步，在工具里预览并真机测试，检查帧率与操作手感；确认无误后上传并提交审核，审核通过后即可发布。发布后可在管理平台查看下载与评分数据。",
+              "en": "First, create a Mini Game in the admin platform with its name and category.\n\nNext, download the developer tools, import the project, and write the game loop: update state and draw the screen every frame, and load assets in advance.\n\nThen preview in the tools and test on a real device, checking frame rate and controls. When everything feels right, upload and submit for review; once approved, it can be published."
+            }
+          },
+          {
+            "cat": 1,
+            "title": {
+              "zh": "小游戏核心指南",
+              "en": "Mini Games core guide"
+            },
+            "body": {
+              "zh": "小游戏的核心是主循环：读取输入、更新逻辑、渲染画面，三步每帧重复执行。\n\n画面通过画布绘制，图片与音频等资源建议提前加载并复用，避免在循环里反复创建对象。\n\n开放数据可用于好友排行榜等社交玩法；游戏数据建议定期保存到本地或云端，防止进度丢失。帧率稳定是体验的基础，建议以真机实测为准。",
+              "en": "The heart of a Mini Game is the main loop: read input, update logic and render the screen, repeated every frame.\n\nDraw with the canvas. Load images, audio and other assets in advance and reuse them; avoid creating objects inside the loop.\n\nOpen data powers social features such as friend leaderboards. Save game progress to local or cloud storage regularly so it is never lost."
+            }
+          },
+          {
+            "cat": 1,
+            "title": {
+              "zh": "小游戏常见问题",
+              "en": "Mini Games FAQ"
+            },
+            "body": {
+              "zh": "问：游戏卡顿怎么办？\n答：减少每帧的绘制量，复用已创建的对象，避免大图实时缩放。\n\n问：资源加载太慢怎么办？\n答：把资源按场景分包加载，首屏只加载必需内容，其余按需加载。\n\n问：如何接入排行榜？\n答：使用开放数据接口读取好友分数，在独立的开放数据域里绘制排行榜。\n\n问：真机与工具表现不一致怎么办？\n答：以真机为准，优先在目标机型上测试性能与兼容性。",
+              "en": "Q: The game stutters. What can I do?\nA: Reduce what is drawn each frame, reuse created objects, and avoid scaling large images in real time.\n\nQ: Assets load too slowly. What helps?\nA: Split assets into per-scene packages. Load only what the first screen needs, and load the rest on demand.\n\nQ: How do I add a leaderboard?\nA: Use the open-data API to read friends' scores and draw the leaderboard in the open-data domain.\n\nQ: The real device behaves differently from the tools. What should I trust?\nA: Trust the real device. Test performance and compatibility on your target devices first."
+            }
+          },
+          {
+            "cat": 2,
+            "title": {
+              "zh": "公众号快速开始",
+              "en": "Official Accounts quick start"
+            },
+            "body": {
+              "zh": "第一步，在管理平台注册公众号，选择账号类型并完成认证，认证通过后才能使用全部功能。\n\n第二步，配置消息接口：在服务器上接收用户消息，并按规则回复文本、图片或图文。\n\n第三步，创建自定义菜单与第一篇图文，群发给关注者，公众号即可开始运营。运营过程中可在数据中心查看关注与阅读变化。",
+              "en": "First, register an Official Account in the admin platform, choose the account type and complete verification. Full features unlock after verification.\n\nNext, configure the messaging API: receive user messages on your server and reply with text, images or articles according to your rules.\n\nThen create a custom menu and your first article, and send it to your followers. Your account is now live."
+            }
+          },
+          {
+            "cat": 2,
+            "title": {
+              "zh": "公众号核心指南",
+              "en": "Official Accounts core guide"
+            },
+            "body": {
+              "zh": "公众号的核心是内容与消息。图文消息支持标题、封面与正文排版，发布后可在数据中心查看阅读情况。\n\n用户发来的消息会推送到你的服务器，需在规定时间内回复；超过时限可使用客服消息继续沟通。\n\n自定义菜单可把常用功能放在一级入口，菜单内容支持跳转链接与触发消息。",
+              "en": "An Official Account runs on content and messages. Articles support titles, covers and formatted text, and readership is visible in the data center after publishing.\n\nUser messages are pushed to your server and must be answered within the allowed window; after that, use customer-service messages to continue the conversation.\n\nCustom menus put frequently used features one tap away, and menu items can open links or trigger messages."
+            }
+          },
+          {
+            "cat": 2,
+            "title": {
+              "zh": "公众号常见问题",
+              "en": "Official Accounts FAQ"
+            },
+            "body": {
+              "zh": "问：用户消息多久内必须回复？\n答：请在消息到达后的规定时间内回复，超时后只能通过客服消息继续沟通。\n\n问：自定义菜单修改后不生效怎么办？\n答：菜单更新需要重新发布，发布后等待片刻再查看；旧菜单可能因缓存延迟消失。\n\n问：每天可以群发几次？\n答：群发次数与账号类型有关，具体次数请在管理平台的账号权限页查看。\n\n问：如何查看文章阅读数据？\n答：在管理平台的数据中心里查看每篇文章的阅读、分享与关注变化。",
+              "en": "Q: How quickly must I reply to a user message?\nA: Reply within the allowed window after the message arrives. After it expires, only customer-service messages can continue the conversation.\n\nQ: My custom menu changes aren't showing. What should I do?\nA: Menus must be republished after editing. Wait a moment after publishing; the old menu may linger briefly because of caching.\n\nQ: How many mass messages can I send per day?\nA: The daily limit depends on the account type. Check the exact number on the account permissions page in the admin platform.\n\nQ: How do I see article readership?\nA: Open the data center in the admin platform to see reads, shares and follower changes for each article."
+            }
+          },
+          {
+            "cat": 3,
+            "title": {
+              "zh": "服务号快速开始",
+              "en": "Service accounts quick start"
+            },
+            "body": {
+              "zh": "第一步，在管理平台注册服务号并完成认证，服务号适合需要提供服务的商家与机构。\n\n第二步，配置服务器接口，接收用户消息并回复；同时开通模板消息，用于发送订单、预约等服务通知。\n\n第三步，搭建服务入口页面并接入支付，完成第一笔服务闭环后即可正式运营。上线前请用测试账号完整走一遍服务流程。",
+              "en": "First, register a Service Account in the admin platform and complete verification. Service accounts suit businesses and organizations that provide services.\n\nNext, configure the server API to receive and reply to user messages, and enable template messages for order, appointment and other service notifications.\n\nThen build your service entry pages and connect payment. Once the first complete service flow works, you are ready to operate."
+            }
+          },
+          {
+            "cat": 3,
+            "title": {
+              "zh": "服务号核心指南",
+              "en": "Service accounts core guide"
+            },
+            "body": {
+              "zh": "服务号以服务通知为核心。模板消息按固定格式发送，内容由变量填充，发送前需先申请模板并通过审核。\n\n用户在规定时间内发来的消息可直接回复；超过时限后可使用客服消息继续跟进。\n\n网页授权可让用户在服务页面里完成登录与信息确认，授权后即可调用与用户相关的接口。",
+              "en": "Service accounts center on service notifications. Template messages follow a fixed format filled with variables; apply for each template and get it approved before sending.\n\nMessages from users can be answered directly within the allowed window; after that, use customer-service messages to follow up.\n\nWeb authorization lets users sign in and confirm information inside your service pages, after which you can call user-related APIs."
+            }
+          },
+          {
+            "cat": 3,
+            "title": {
+              "zh": "服务号常见问题",
+              "en": "Service accounts FAQ"
+            },
+            "body": {
+              "zh": "问：模板消息申请被驳回怎么办？\n答：按驳回原因修改模板内容与使用场景说明，确保模板用途与实际发送一致。\n\n问：每月可以群发几次？\n答：服务号的群发次数有限制，具体次数请在管理平台的账号权限页查看。\n\n问：客服消息可以发多久？\n答：客服消息只能在用户最后一次互动后的规定时间内发送，超时需等待用户再次互动。\n\n问：服务号与订阅号有什么区别？\n答：服务号侧重服务与通知，订阅号侧重内容推送；两者消息展示位置与群发规则不同。",
+              "en": "Q: My template message application was rejected. What should I do?\nA: Revise the template content and use-case description according to the rejection reason, and make sure the template's purpose matches what you actually send.\n\nQ: How many mass messages can I send per month?\nA: Service accounts have a monthly limit. Check the exact number on the account permissions page in the admin platform.\n\nQ: How long can I send customer-service messages?\nA: Only within the allowed window after the user's last interaction. After it expires, wait for the user to interact again.\n\nQ: What is the difference between a Service Account and a Subscription Account?\nA: Service accounts focus on services and notifications, while subscription accounts focus on content. They differ in where messages appear and in mass-message rules."
+            }
+          },
+          {
+            "cat": 4,
+            "title": {
+              "zh": "开放平台快速开始",
+              "en": "Open Platform quick start"
+            },
+            "body": {
+              "zh": "第一步，在开放平台注册账号并创建应用，填写应用名称与用途。\n\n第二步，获取应用凭证并妥善保存，凭证用于调用开放接口时的身份验证，请勿把凭证泄露给他人。\n\n第三步，按文档接入扫码登录或消息推送，完成一次成功调用后即可上线；上线前请在测试环境完整走一遍流程。",
+              "en": "First, register an account on the Open Platform and create an application with its name and purpose.\n\nNext, get the application credentials and store them safely; they identify your app when calling open APIs. Never share credentials with others.\n\nThen follow the docs to connect QR-code sign-in or message push. Once a call succeeds, you are ready to go live; run through the full flow in the test environment first."
+            }
+          },
+          {
+            "cat": 4,
+            "title": {
+              "zh": "开放平台核心指南",
+              "en": "Open Platform core guide"
+            },
+            "body": {
+              "zh": "开放平台的核心是授权与接口。用户通过扫码授权，把账号能力开放给你的应用，授权范围由用户在授权页确认。\n\n接口调用需要携带有效凭证，凭证过期后按文档流程重新获取；请勿把凭证写进前端代码或公开仓库。\n\n消息推送把用户在简信里的互动实时发到你的服务器，收到后请按约定格式回复确认。",
+              "en": "The Open Platform runs on authorization and APIs. Users grant your app access to account capabilities by scanning a code, and the scope is confirmed on the authorization page.\n\nAPI calls need valid credentials. Refresh them using the documented flow when they expire, and never put credentials in front-end code or public repositories.\n\nMessage push delivers user interactions from JianXin to your server in real time; reply with the agreed format to confirm receipt."
+            }
+          },
+          {
+            "cat": 4,
+            "title": {
+              "zh": "开放平台常见问题",
+              "en": "Open Platform FAQ"
+            },
+            "body": {
+              "zh": "问：凭证过期了怎么办？\n答：按文档的刷新流程重新获取凭证，旧凭证过期后将无法调用接口。\n\n问：用户授权后可以撤销吗？\n答：可以，用户可在简信的授权管理里随时取消授权，取消后你的应用将收不到该用户的数据。\n\n问：接口调用有频率限制吗？\n答：有，不同接口的调用频率不同，超出限制会返回限流错误，请做好重试与降级。\n\n问：如何解绑已创建的应用？\n答：在开放平台的应用管理页选择解绑，解绑后该应用的凭证立即失效。",
+              "en": "Q: My credentials expired. What should I do?\nA: Refresh them using the documented flow. Expired credentials cannot call APIs.\n\nQ: Can a user revoke authorization?\nA: Yes. Users can cancel authorization at any time in JianXin's authorization settings, after which your app stops receiving that user's data.\n\nQ: Are API calls rate-limited?\nA: Yes. Limits differ by API, and exceeding them returns a rate-limit error. Build in retries and graceful degradation.\n\nQ: How do I unbind an application I created?\nA: Unbind it on the application management page of the Open Platform. Its credentials stop working immediately."
+            }
+          },
+          {
+            "cat": 5,
+            "title": {
+              "zh": "企业简信快速开始",
+              "en": "JianXin for Work quick start"
+            },
+            "body": {
+              "zh": "第一步，在管理平台注册企业并完成认证，创建企业通讯录，认证通过后可邀请成员加入。\n\n第二步，邀请成员加入，成员可通过手机号或邮箱登录企业简信，加入后成员可在通讯录里看到同事。\n\n第三步，配置审批、日程与会议等应用，创建第一个审批流程后即可开始办公；建议先从一个小团队试用，再推广到全员。",
+              "en": "First, register your business in the admin platform, complete verification and create the company directory. You can invite members once verification passes.\n\nNext, invite members to join. They sign in to JianXin for Work with a phone number or email, and can see colleagues in the directory after joining.\n\nThen configure apps such as approvals, calendar and meetings. Create your first approval flow and you are ready to work; try it with a small team first, then roll it out to everyone."
+            }
+          },
+          {
+            "cat": 5,
+            "title": {
+              "zh": "企业简信核心指南",
+              "en": "JianXin for Work core guide"
+            },
+            "body": {
+              "zh": "企业简信把沟通与办公放在一起。通讯录按部门组织，成员信息由管理员统一维护。\n\n消息支持单聊与群聊，文件、图片与会议链接都可在聊天里直接分享。\n\n审批、日程与会议是常用办公应用：审批按流程流转，日程与会议自动同步提醒；第三方应用也可接入，扩展更多办公场景。",
+              "en": "JianXin for Work brings messaging and office work together. The directory is organized by department, and member information is maintained by administrators.\n\nMessages support one-to-one and group chats, and files, images and meeting links can be shared directly in chats.\n\nApprovals, calendar and meetings are the everyday office apps: approvals flow through their process, while calendar and meetings sync reminders automatically. Third-party apps can also be connected to cover more scenarios."
+            }
+          },
+          {
+            "cat": 5,
+            "title": {
+              "zh": "企业简信常见问题",
+              "en": "JianXin for Work FAQ"
+            },
+            "body": {
+              "zh": "问：企业成员有数量上限吗？\n答：成员数量与所选版本有关，具体上限请在管理平台的企业信息页查看。\n\n问：企业数据安全如何保障？\n答：企业数据与个人账号隔离存储，管理员可设置成员权限与离职交接流程。\n\n问：已有其他办公软件，如何迁移？\n答：可通过通讯录导入批量添加成员，历史审批与文档建议分批迁移。\n\n问：可以自己开发应用接入吗？\n答：可以，开放接口支持自建应用接入，接入前请先在管理平台创建应用并获取凭证。",
+              "en": "Q: Is there a limit on company members?\nA: The limit depends on the plan. Check the exact number on the company information page in the admin platform.\n\nQ: How is company data kept safe?\nA: Company data is stored separately from personal accounts, and administrators can set member permissions and handover flows for departing staff.\n\nQ: We already use other office software. How do we migrate?\nA: Import the directory in bulk to add members, and migrate historical approvals and documents in batches.\n\nQ: Can we build our own apps to connect?\nA: Yes. Open APIs support self-built apps; create the app in the admin platform and get its credentials first."
+            }
+          },
+          {
+            "cat": 6,
+            "title": {
+              "zh": "简信支付快速开始",
+              "en": "JianXin Pay quick start"
+            },
+            "body": {
+              "zh": "第一步，在管理平台申请商户号，提交经营信息并完成审核，审核通过后会下发商户号。\n\n第二步，在商户后台配置支付方式与回调地址，下载并保管好证书文件。\n\n第三步，发起一笔测试支付，确认支付成功并收到回调通知后，即可正式收款；测试建议使用小额订单，确认无误后再正式收款。",
+              "en": "First, apply for a merchant account in the admin platform, submit your business information and complete the review. Your merchant number is issued once approved.\n\nNext, configure payment methods and the callback address in the merchant console, and download and safeguard the certificate files.\n\nThen make a test payment. Once the payment succeeds and the callback arrives, you can start collecting payments; use a small test order first and go live once everything checks out."
+            }
+          },
+          {
+            "cat": 6,
+            "title": {
+              "zh": "简信支付核心指南",
+              "en": "JianXin Pay core guide"
+            },
+            "body": {
+              "zh": "简信支付支持扫码支付、公众号内支付与小程序支付，发起支付时由商户服务端下单并生成支付参数。\n\n用户完成支付后，支付结果会异步通知到商户回调地址，商户需校验通知并更新订单状态；不要只依赖前端返回结果。\n\n退款、对账与账单查询都在商户后台完成，退款原路返回，账单可按日下载核对。",
+              "en": "JianXin Pay supports QR-code payment, in-account payment and Mini Program payment. Your server creates the order and generates the payment parameters.\n\nAfter the user pays, the result is sent asynchronously to your callback address. Verify the notification and update the order status; never rely only on the front-end result.\n\nRefunds, reconciliation and bill queries are all done in the merchant console. Refunds return by the original payment route, and daily bills can be downloaded for checking."
+            }
+          },
+          {
+            "cat": 6,
+            "title": {
+              "zh": "简信支付常见问题",
+              "en": "JianXin Pay FAQ"
+            },
+            "body": {
+              "zh": "问：支付回调收不到怎么办？\n答：检查回调地址是否可从公网访问，确认服务器已正确返回成功标识；未收到时可主动查询订单状态。\n\n问：退款多久到账？\n答：退款提交后原路返回，具体到账时间由银行处理决定，可在商户后台查看退款状态。\n\n问：证书配置有什么注意事项？\n答：证书文件请妥善保管，不要提交到代码仓库；证书过期前请及时更新。\n\n问：如何查看交易手续费？\n答：费率与账单明细可在商户后台的结算与账单页查看。",
+              "en": "Q: I didn't receive the payment callback. What should I do?\nA: Check that the callback address is reachable from the public internet and that your server returns the success marker. If it still doesn't arrive, query the order status directly.\n\nQ: How long does a refund take?\nA: Refunds return by the original payment route. The exact arrival time depends on the bank; check the refund status in the merchant console.\n\nQ: What should I watch for with certificates?\nA: Keep certificate files safe and never commit them to a code repository. Renew them before they expire.\n\nQ: How do I see transaction fees?\nA: Rates and bill details are on the settlement and billing pages in the merchant console."
+            }
+          },
+          {
+            "cat": 7,
+            "title": {
+              "zh": "简信小店快速开始",
+              "en": "JianXin Shop quick start"
+            },
+            "body": {
+              "zh": "第一步，在管理平台开通店铺，填写店铺名称与经营类目，提交后等待审核通过。\n\n第二步，上架第一个商品：填写标题、价格、库存并上传商品图片，检查信息完整、图片清晰后再保存。\n\n第三步，配置物流方式并绑定收款账户，发布商品后即可开始售卖；上架后可在店铺后台查看商品状态。",
+              "en": "First, open a shop in the admin platform with its name and business category, and wait for approval after submitting.\n\nNext, list your first product: add its title, price, stock and product images, and check that the information is complete and the images are clear before saving.\n\nThen configure shipping and link your receiving account. Publish the product and you can start selling; check the product status in the shop console after listing."
+            }
+          },
+          {
+            "cat": 7,
+            "title": {
+              "zh": "简信小店核心指南",
+              "en": "JianXin Shop core guide"
+            },
+            "body": {
+              "zh": "小店的核心是商品、订单与营销。商品支持多规格与库存管理，价格与库存修改后实时生效。\n\n订单从下单、付款、发货到确认收货全程可追踪，超时未处理的订单请及时跟进。\n\n优惠券、满减与直播带货是常用营销工具，活动开始前请先确认优惠规则与库存充足。定期查看订单与库存数据，及时调整商品与活动。",
+              "en": "A shop runs on products, orders and marketing. Products support multiple specifications and stock management, and price or stock changes take effect immediately.\n\nOrders can be tracked from placement and payment through shipping to delivery confirmation. Follow up promptly on orders that time out.\n\nCoupons, discounts and live-stream selling are common marketing tools. Before an event, confirm the discount rules and that stock is sufficient."
+            }
+          },
+          {
+            "cat": 7,
+            "title": {
+              "zh": "简信小店常见问题",
+              "en": "JianXin Shop FAQ"
+            },
+            "body": {
+              "zh": "问：商品上架需要审核吗？\n答：需要，商品信息提交后进入审核，审核通过后才会展示给买家。\n\n问：买家下单后多久要发货？\n答：请在订单规定的发货时间内发货，超时可能导致订单自动取消。\n\n问：买家申请退货怎么办？\n答：在订单详情里查看退货申请，按平台退货流程处理，收到退回商品后及时退款。\n\n问：货款什么时候结算？\n答：订单确认收货后进入结算周期，具体周期与结算方式请在店铺后台查看。",
+              "en": "Q: Do products need review before listing?\nA: Yes. Product information is reviewed after submission and only shown to buyers once approved.\n\nQ: How quickly must I ship after a buyer orders?\nA: Ship within the order's shipping window. Orders may be cancelled automatically if they time out.\n\nQ: A buyer requested a return. What should I do?\nA: Check the return request in the order details and follow the platform's return process. Refund promptly after receiving the returned item.\n\nQ: When are sales settled?\nA: Orders enter the settlement cycle after delivery is confirmed. Check the exact cycle and method in the shop console."
+            }
+          },
+          {
+            "cat": 8,
+            "title": {
+              "zh": "视频号快速开始",
+              "en": "Channels quick start"
+            },
+            "body": {
+              "zh": "第一步，在管理平台开通视频号，填写账号名称与简介，简介要写清楚账号定位，方便用户了解。\n\n第二步，发布第一条视频：上传视频文件，填写标题与封面，发布前请检查视频画质与声音是否正常，确认后发布。\n\n第三步，开通直播与橱窗功能，视频与直播均可挂载商品，开始内容变现。",
+              "en": "First, open a Channels account in the admin platform with its name and introduction. Write the introduction clearly so viewers understand what the account is about.\n\nNext, publish your first video: upload the file, add a title and cover, and check the picture and sound quality before publishing.\n\nThen enable live streaming and the product showcase. Both videos and live streams can link products, so you can start earning from content."
+            }
+          },
+          {
+            "cat": 8,
+            "title": {
+              "zh": "视频号核心指南",
+              "en": "Channels core guide"
+            },
+            "body": {
+              "zh": "视频号以短视频与直播为核心。发布视频时建议控制时长、配好封面与标题，方便用户快速了解内容。\n\n直播支持连麦与互动，直播前请检查网络与设备，提前准备好要展示的商品。\n\n数据中心可查看播放、点赞与关注变化，根据数据调整选题与发布时间。保持稳定更新频率，有助于账号持续获得推荐。",
+              "en": "Channels centers on short videos and live streams. When publishing, keep videos focused and add a clear cover and title so viewers grasp the content quickly.\n\nLive streams support co-hosting and interaction. Check your network and equipment beforehand, and prepare the products you plan to show.\n\nThe data center shows plays, likes and follower changes; use it to adjust topics and publishing times."
+            }
+          },
+          {
+            "cat": 8,
+            "title": {
+              "zh": "视频号常见问题",
+              "en": "Channels FAQ"
+            },
+            "body": {
+              "zh": "问：视频发布后需要审核吗？\n答：需要，视频提交后进入审核，审核通过后才会推荐展示。\n\n问：直播需要什么条件？\n答：账号需完成认证并满足开播条件，具体条件请在管理平台的直播权限页查看。\n\n问：如何开通商品橱窗？\n答：在视频号后台申请开通橱窗，审核通过后即可在视频与直播里挂载商品。\n\n问：视频没有推荐怎么办？\n答：检查内容是否合规，保持稳定更新，并根据数据中心的数据优化选题与封面。",
+              "en": "Q: Do videos need review after publishing?\nA: Yes. Videos are reviewed after submission and only recommended once approved.\n\nQ: What do I need to go live?\nA: The account must be verified and meet the live-streaming conditions. Check the exact requirements on the live permissions page in the admin platform.\n\nQ: How do I open the product showcase?\nA: Apply in the Channels console. Once approved, you can link products in videos and live streams.\n\nQ: My videos aren't being recommended. What can I do?\nA: Check that the content complies with the rules, publish regularly, and use data-center insights to improve topics and covers."
+            }
+          },
+          {
+            "cat": 9,
+            "title": {
+              "zh": "智能对话快速开始",
+              "en": "Smart conversation quick start"
+            },
+            "body": {
+              "zh": "第一步，在对话开放平台创建机器人，填写名称与欢迎语，欢迎语是用户第一次看到的内容，请写得清楚友好。\n\n第二步，配置常见问答：添加问题与标准答案，或上传文档自动生成问答对。\n\n第三步，在测试窗口与机器人对话，确认回答无误后发布上线，绑定到公众号或小程序。",
+              "en": "First, create a bot on the conversation platform with a name and welcome message. The welcome message is the first thing users see, so make it clear and friendly.\n\nNext, configure common questions and answers, or upload documents to generate Q&A pairs automatically.\n\nThen test the bot in the test window. Once its answers look right, publish it and bind it to an Official Account or Mini Program."
+            }
+          },
+          {
+            "cat": 9,
+            "title": {
+              "zh": "智能对话核心指南",
+              "en": "Smart conversation core guide"
+            },
+            "body": {
+              "zh": "对话机器人的核心是知识库。问答对越完整、表述越贴近用户说法，回答越准确；相似问题建议补充多种问法。\n\n多轮对话通过上下文记住用户前面说过的内容，配置流程时请把关键节点设计清楚。\n\n机器人答不上来时可转人工客服，人工接管后对话记录会完整保留，方便后续跟进。",
+              "en": "A conversation bot runs on its knowledge base. The more complete the Q&A pairs are, and the closer they match how users actually ask, the more accurate the answers. Add several phrasings for similar questions.\n\nMulti-turn conversations remember what the user said earlier, so design the key steps of each flow carefully.\n\nWhen the bot can't answer, hand off to a human agent. The full conversation history is kept after handover for follow-up."
+            }
+          },
+          {
+            "cat": 9,
+            "title": {
+              "zh": "智能对话常见问题",
+              "en": "Smart conversation FAQ"
+            },
+            "body": {
+              "zh": "问：机器人回答不准确怎么办？\n答：检查知识库里是否有对应的问答对，补充相似问法，必要时调整答案表述。\n\n问：如何让机器人记住多轮对话？\n答：在流程配置里开启上下文记忆，并在关键节点设置变量保存用户信息。\n\n问：可以接入哪些渠道？\n答：机器人可绑定公众号、小程序与网页客服等渠道，绑定后各渠道共用同一知识库。\n\n问：如何查看机器人表现？\n答：在数据分析页查看对话量、解决率与未解决问题，定期优化知识库。",
+              "en": "Q: The bot's answers are inaccurate. What should I do?\nA: Check whether the knowledge base has a matching Q&A pair, add similar phrasings, and refine the answer wording if needed.\n\nQ: How do I make the bot remember multi-turn conversations?\nA: Enable context memory in the flow configuration and save user information in variables at key steps.\n\nQ: Which channels can a bot connect to?\nA: Bots can bind to Official Accounts, Mini Programs, web customer service and more. All channels share the same knowledge base.\n\nQ: How do I see how the bot is performing?\nA: Check conversation volume, resolution rate and unresolved questions on the analytics page, and improve the knowledge base regularly."
+            }
+          },
+          {
+            "cat": 10,
+            "title": {
+              "zh": "简信小微快速开始",
+              "en": "JianXin Mini quick start"
+            },
+            "body": {
+              "zh": "第一步，在管理平台开通小微助手，绑定你的简信账号，完成账号关联。\n\n第二步，选择并开启需要的技能，如天气、提醒、日程与音乐，常用技能建议放在前面。\n\n第三步，绑定智能设备并说出唤醒词，即可用语音控制设备、查询信息；首次使用建议先试一条简单指令。绑定完成后即可在设备列表里查看已连接的设备。",
+              "en": "First, enable the Mini Assistant in the admin platform and bind your JianXin account to complete the link.\n\nNext, choose and turn on the skills you need, such as weather, reminders, calendar and music. Put frequently used skills first.\n\nThen bind your smart devices and say the wake word. You can now control devices and look up information by voice; try a simple command first."
+            }
+          },
+          {
+            "cat": 10,
+            "title": {
+              "zh": "简信小微核心指南",
+              "en": "JianXin Mini core guide"
+            },
+            "body": {
+              "zh": "小微助手以语音交互为核心。说出唤醒词后直接说出需求，助手会识别意图并执行对应技能。\n\n技能可在技能中心自由开关，常用技能建议放在前面，方便快速调用。\n\n设备联动支持把多个设备编成场景，一句话触发一组动作，如回家时开灯并播放音乐。场景支持定时触发，适合固定作息的自动化需求。",
+              "en": "The Mini Assistant centers on voice interaction. Say the wake word, then state what you need; the assistant recognizes your intent and runs the matching skill.\n\nSkills can be switched on and off in the skill center. Put frequently used skills first for quick access.\n\nDevice linking groups several devices into scenes, so one sentence triggers a set of actions — for example, turning on the lights and playing music when you get home."
+            }
+          },
+          {
+            "cat": 10,
+            "title": {
+              "zh": "简信小微常见问题",
+              "en": "JianXin Mini FAQ"
+            },
+            "body": {
+              "zh": "问：语音识别不准确怎么办？\n答：请在安静环境下说话，语速放慢；也可在使用中纠正助手，识别会逐渐变准。\n\n问：如何添加新技能？\n答：在技能中心搜索需要的技能，点击开启即可，部分技能需先绑定相关账号。\n\n问：设备显示离线怎么办？\n答：检查设备电源与网络，确认设备与助手在同一网络下，重启设备后重新绑定。\n\n问：语音数据会被保存吗？\n答：语音记录仅用于提升识别效果，可在设置里查看与删除语音记录。",
+              "en": "Q: Voice recognition is inaccurate. What can I do?\nA: Speak in a quiet environment and slow down. You can also correct the assistant as you use it; recognition improves over time.\n\nQ: How do I add a new skill?\nA: Search for the skill in the skill center and turn it on. Some skills need a linked account first.\n\nQ: A device shows as offline. What should I do?\nA: Check the device's power and network, confirm it is on the same network as the assistant, then restart it and bind it again.\n\nQ: Is my voice data saved?\nA: Voice records are used only to improve recognition. You can view and delete them in settings."
+            }
+          },
+          {
+            "cat": 11,
+            "title": {
+              "zh": "教育平台快速开始",
+              "en": "Education quick start"
+            },
+            "body": {
+              "zh": "第一步，在教育平台完成机构入驻，提交资质并通过审核，入驻时请准备好机构资质材料。\n\n第二步，创建第一门课程：填写课程名称、简介与大纲，上传课件与视频，大纲要按章节写清楚，方便学员了解课程结构。\n\n第三步，设置课程价格与上课时间，发布课程后学员即可报名学习；发布前请预览课程详情页，确认无误后再上线。",
+              "en": "First, complete organization onboarding on the education platform, submit your qualifications and pass the review. Prepare your organization credentials in advance.\n\nNext, create your first course: add its name, introduction and outline, and upload courseware and videos. Write the outline by chapter so learners understand the course structure.\n\nThen set the price and schedule, and publish. Learners can enroll and start studying right away; preview the course page before going live."
+            }
+          },
+          {
+            "cat": 11,
+            "title": {
+              "zh": "教育平台核心指南",
+              "en": "Education core guide"
+            },
+            "body": {
+              "zh": "教育平台的核心是课程、直播与学员管理。课程支持视频、直播与图文多种形式，可按章节组织内容。\n\n直播授课支持举手、答题与弹幕互动，课后自动生成回放，方便学员复习。\n\n作业与考试可在线布置与批改，学员的学习进度与成绩数据实时汇总，方便老师跟进。课程结束后可收集学员反馈，用于优化下一期内容。",
+              "en": "The education platform centers on courses, live teaching and learner management. Courses support video, live and article formats, organized by chapter.\n\nLive classes support raised hands, quizzes and chat interaction, and recordings are generated automatically for review.\n\nHomework and exams can be assigned and graded online, while learner progress and scores are summarized in real time for teachers to follow up."
+            }
+          },
+          {
+            "cat": 11,
+            "title": {
+              "zh": "教育平台常见问题",
+              "en": "Education FAQ"
+            },
+            "body": {
+              "zh": "问：课程发布需要审核吗？\n答：需要，课程内容提交后进入审核，审核通过后才会展示给学员。\n\n问：直播上课卡顿怎么办？\n答：检查网络带宽，适当降低直播清晰度，提醒学员使用稳定的网络。\n\n问：课程可以收费吗？\n答：可以，定价与结算方式在课程发布页设置，收入按结算周期到账。\n\n问：如何导出学员数据？\n答：在学员管理页按课程筛选并导出学习记录，导出数据请妥善保管。",
+              "en": "Q: Do courses need review before publishing?\nA: Yes. Course content is reviewed after submission and only shown to learners once approved.\n\nQ: Live classes are lagging. What can I do?\nA: Check your network bandwidth, lower the stream quality if needed, and ask learners to use a stable connection.\n\nQ: Can courses be paid?\nA: Yes. Set the price and settlement method on the course publishing page; earnings arrive on the settlement cycle.\n\nQ: How do I export learner data?\nA: Filter by course on the learner management page and export the learning records. Keep exported data safe."
+            }
+          }
+        ]
       }
     },
     {
