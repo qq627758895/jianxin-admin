@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>简信广告 · 广告主后台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307c160'/%3E%3Ctext x='32' y='46' font-family='Arial,sans-serif' font-size='38' font-weight='700' fill='%23fff' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#222;background:#f4f6f5}
+.btn{background:#07c160;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-size:14px}
+.btn:hover{filter:brightness(.95)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:#fff;color:#333;border:1px solid #ddd}
+.btn.danger{background:#e5484d}
+.btn.sm{padding:4px 10px;font-size:13px;margin-right:4px}
+input,select,textarea{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:14px;font-family:inherit;background:#fff}
+input[readonly]{background:#f5f5f5;color:#777}
+textarea{resize:vertical;min-height:64px}
+label{display:block;font-size:13px;color:#555;margin:12px 0 4px}
+header{background:#07c160;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header .brand{font-size:18px;font-weight:700}
+header .hlinks{display:flex;align-items:center;gap:16px;font-size:14px;flex-wrap:wrap}
+header .hlinks a{color:#fff;text-decoration:none}
+header .hlinks a:hover{text-decoration:underline}
+header .hlinks button{background:none;border:0;color:#fff;font-size:14px;cursor:pointer;padding:0;font-family:inherit}
+header .hlinks button:hover{text-decoration:underline}
+.wrap{display:flex}
+nav{width:200px;background:#fff;min-height:calc(100vh - 52px);padding:12px 0;flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 20px;font-size:15px;cursor:pointer;border-left:3px solid transparent;font-family:inherit;color:#222}
+nav button.active{background:#e8f8ef;border-left-color:#07c160;font-weight:700}
+main{flex:1;padding:20px;min-width:0}
+.card{background:#fff;border-radius:10px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+h2{margin:0 0 12px;font-size:20px}
+h3{margin:0 0 10px;font-size:16px}
+.muted{color:#888;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-align:top;word-break:break-word}
+th{color:#666;background:#fafafa}
+.table-wrap{overflow-x:auto}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;background:#e8f8ef;color:#07c160;white-space:nowrap}
+.badge.pending{background:#fef3c7;color:#92400e}
+.badge.paused{background:#eee;color:#666}
+.badge.rejected{background:#fde8e8;color:#c81e1e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.stat{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.stat b{font-size:26px;display:block;margin-top:4px;word-break:break-all}
+.stat span{color:#888;font-size:13px}
+.login-card{max-width:400px;margin:100px auto;background:#fff;padding:28px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.login-card h1{font-size:22px;margin:0 0 4px;text-align:center}
+.login-card .sub{text-align:center;color:#888;font-size:13px;margin-bottom:8px}
+.login-card .btn{width:100%;margin-top:18px;padding:11px}
+.login-switch{text-align:center;margin-top:16px;font-size:14px;color:#666}
+.login-switch button{background:none;border:0;color:#07c160;cursor:pointer;font-size:14px;padding:0;font-family:inherit}
+.notice-amber{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:14px}
+.empty{text-align:center;padding:36px 16px;color:#888}
+.empty .btn{margin-top:14px}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.row-between h2,.row-between h3{margin:0}
+.chart{display:flex;gap:6px;align-items:flex-start}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.bar-track{height:150px;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #eee}
+.bar{width:100%;max-width:36px;background:#07c160;border-radius:4px 4px 0 0;min-height:2px}
+.bar.today{background:#048a45}
+.bar-label{font-size:11px;color:#888;margin-top:6px;height:14px;white-space:nowrap}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;overflow:auto;padding:0 12px}
+.modal-box{background:#fff;max-width:720px;margin:40px auto;padding:24px;border-radius:12px;overflow:auto;position:relative}
+.modal-box h2{margin-right:32px}
+.modal-close{position:absolute;top:14px;right:16px;background:none;border:0;font-size:22px;cursor:pointer;color:#888;line-height:1;padding:4px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 20px;border-radius:24px;font-size:14px;z-index:100;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #ddd;border-radius:20px;padding:5px 12px;font-size:13px;color:#333;cursor:pointer;margin:0;background:#fff}
+.chip input{width:auto;margin:0;accent-color:#07c160}
+.chip:has(input:checked){background:#e8f8ef;border-color:#07c160;color:#07c160;font-weight:600}
+.radio-row{display:flex;gap:18px;margin-top:4px}
+.radio-row label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:14px;color:#333;cursor:pointer}
+.radio-row input{width:auto;accent-color:#07c160}
+.form-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.editor-cols{display:grid;grid-template-columns:1fr 230px;gap:20px;align-items:start}
+.preview-card{border:1px solid #eee;border-radius:10px;overflow:hidden;background:#fff;position:sticky;top:0}
+.preview-card img{width:100%;display:block;max-height:160px;object-fit:cover;background:#f4f6f5}
+.preview-body{padding:12px}
+.preview-title{font-weight:700;font-size:15px;word-break:break-word}
+.preview-desc{color:#666;font-size:13px;margin-top:4px;word-break:break-word}
+.preview-meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.hint{color:#888;font-size:12px;margin-top:4px}
+.review-note{color:#c81e1e;font-size:12px;margin-top:3px}
+.days-toggle{display:inline-flex;gap:0}
+.days-toggle button{background:#fff;border:1px solid #ddd;padding:7px 16px;cursor:pointer;font-size:14px;font-family:inherit;color:#333}
+.days-toggle button:first-child{border-radius:6px 0 0 6px}
+.days-toggle button:last-child{border-radius:0 6px 6px 0}
+.days-toggle button.active{background:#07c160;color:#fff;border-color:#07c160}
+.quick-amounts{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.quick-amounts button{background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px 18px;cursor:pointer;font-size:14px;font-family:inherit}
+.quick-amounts button:hover,.quick-amounts button.active{border-color:#07c160;color:#07c160;background:#e8f8ef}
+.actions-cell{white-space:nowrap}
+.actions-cell .btn{margin-bottom:4px}
+@media(max-width:700px){
+  .wrap{flex-direction:column}
+  nav{width:100%;min-height:0;display:flex;overflow-x:auto;padding:0}
+  nav button{width:auto;white-space:nowrap;border-left:0;border-bottom:3px solid transparent;padding:11px 16px}
+  nav button.active{border-bottom-color:#07c160}
+  main{padding:14px}
+  .editor-cols{grid-template-columns:1fr}
+  .preview-card{position:static}
+  .form-cols{grid-template-columns:1fr}
+  .login-card{margin:40px 16px}
+  .stat b{font-size:21px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+'use strict';
+
+/* ---------- 基础工具 ---------- */
+var TOKEN_KEY = 'jx_ads_token';
+var state = {
+  token: localStorage.getItem(TOKEN_KEY) || '',
+  account: null,
+  meta: null,
+  campaigns: [],
+  overview: null,
+  section: 'overview',
+  reportCampaignId: '',
+  reportDays: 14,
+  reportStats: null,
+  transactions: null,
+  authMode: 'login'
+};
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+function fmtInt(v) { return Math.round(num(v)).toLocaleString('zh-CN'); }
+function fmtMoney(v) {
+  return '¥' + num(v).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtDate(v) {
+  if (!v) return '—';
+  var s = String(v);
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  var d = new Date(s);
+  if (isNaN(d.getTime())) return s;
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function fmtTime(v) {
+  if (!v) return '—';
+  var d = new Date(v);
+  if (isNaN(d.getTime())) return String(v);
+  return d.toLocaleString('zh-CN', { hour12: false });
+}
+function pad2(n) { return n < 10 ? '0' + n : String(n); }
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function ctrOf(clicks, impressions) {
+  impressions = num(impressions); clicks = num(clicks);
+  if (!impressions) return '0.00%';
+  return (clicks / impressions * 100).toFixed(2) + '%';
+}
+
+var toastTimer = null;
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+}
+
+/* ---------- API ---------- */
+function api(path, opts) {
+  opts = opts || {};
+  var headers = { 'Content-Type': 'application/json' };
+  if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+  return fetch(path, {
+    method: opts.method || 'GET',
+    headers: headers,
+    body: opts.body != null ? JSON.stringify(opts.body) : undefined
+  }).then(function (res) {
+    return res.text().then(function (text) {
+      var json = null;
+      try { json = text ? JSON.parse(text) : null; } catch (e) { /* 非 JSON 响应 */ }
+      if (res.status === 401) {
+        logout(true);
+        throw new Error((json && json.error) || '登录已过期，请重新登录');
+      }
+      if (!res.ok || !json || json.ok !== true) {
+        throw new Error((json && json.error) || ('请求失败（' + res.status + '）'));
+      }
+      return json.data;
+    });
+  }, function () {
+    throw new Error('网络连接失败，请稍后重试');
+  });
+}
+function handleErr(err) { toast(err && err.message ? err.message : '操作失败，请稍后重试'); }
+
+/* ---------- 登录 / 注册 ---------- */
+function renderAuth() {
+  var isLogin = state.authMode === 'login';
+  var html = '<div class="login-card">'
+    + '<h1>简信广告</h1><div class="sub">广告主后台</div>'
+    + '<label>邮箱</label><input id="auth-email" type="email" placeholder="请输入邮箱" autocomplete="email">'
+    + '<label>密码</label><input id="auth-password" type="password" placeholder="请输入密码" autocomplete="' + (isLogin ? 'current-password' : 'new-password') + '">';
+  if (!isLogin) {
+    html += '<label>公司 / 主体名称</label><input id="auth-company" type="text" placeholder="请输入公司或主体名称">'
+      + '<label>联系人</label><input id="auth-contact" type="text" placeholder="请输入联系人姓名">'
+      + '<label>手机号</label><input id="auth-phone" type="tel" placeholder="请输入手机号">';
+  }
+  html += '<button class="btn" id="auth-submit">' + (isLogin ? '登录' : '注册并登录') + '</button>'
+    + '<div class="login-switch">' + (isLogin
+        ? '还没有账户？<button id="auth-toggle">立即注册</button>'
+        : '已有账户？<button id="auth-toggle">去登录</button>')
+    + '</div></div>';
+  document.getElementById('app').innerHTML = html;
+  document.getElementById('auth-toggle').addEventListener('click', function () {
+    state.authMode = isLogin ? 'register' : 'login';
+    renderAuth();
+  });
+  document.getElementById('auth-submit').addEventListener('click', submitAuth);
+  document.getElementById('auth-password').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') submitAuth();
+  });
+}
+
+function submitAuth() {
+  var email = document.getElementById('auth-email').value.trim();
+  var password = document.getElementById('auth-password').value;
+  if (!email) { toast('请输入邮箱'); return; }
+  if (!password) { toast('请输入密码'); return; }
+  var btn = document.getElementById('auth-submit');
+  btn.disabled = true;
+  var req;
+  if (state.authMode === 'login') {
+    req = api('/api/ads/login', { method: 'POST', body: { email: email, password: password } });
+  } else {
+    var company = document.getElementById('auth-company').value.trim();
+    var contact = document.getElementById('auth-contact').value.trim();
+    var phone = document.getElementById('auth-phone').value.trim();
+    if (!company) { toast('请输入公司 / 主体名称'); btn.disabled = false; return; }
+    if (!contact) { toast('请输入联系人'); btn.disabled = false; return; }
+    if (!phone) { toast('请输入手机号'); btn.disabled = false; return; }
+    req = api('/api/ads/register', {
+      method: 'POST',
+      body: { email: email, password: password, company: company, contact: contact, phone: phone, role: 'advertiser' }
+    });
+  }
+  req.then(function (data) {
+    state.token = data.token;
+    localStorage.setItem(TOKEN_KEY, data.token);
+    state.account = data.account;
+    toast(state.authMode === 'login' ? '登录成功' : '注册成功');
+    enterApp();
+  }).catch(function (err) {
+    btn.disabled = false;
+    handleErr(err);
+  });
+}
+
+function logout(silent) {
+  state.token = '';
+  state.account = null;
+  state.meta = null;
+  state.campaigns = [];
+  state.overview = null;
+  state.transactions = null;
+  state.reportStats = null;
+  localStorage.removeItem(TOKEN_KEY);
+  closeModal();
+  state.authMode = 'login';
+  renderAuth();
+  if (!silent) toast('已退出登录');
+}
+
+/* ---------- 应用外壳 ---------- */
+var SECTIONS = [
+  { key: 'overview', label: '概览' },
+  { key: 'campaigns', label: '广告计划' },
+  { key: 'report', label: '数据报表' },
+  { key: 'funds', label: '账户资金' },
+  { key: 'settings', label: '账户设置' }
+];
+
+function enterApp() {
+  renderShell();
+  loadMeta().then(function () { showSection(state.section); }).catch(handleErr);
+}
+
+function renderShell() {
+  var company = state.account ? (state.account.company || state.account.email || '') : '';
+  var nav = SECTIONS.map(function (s) {
+    return '<button data-section="' + s.key + '"' + (state.section === s.key ? ' class="active"' : '') + '>' + s.label + '</button>';
+  }).join('');
+  document.getElementById('app').innerHTML =
+    '<header><div class="brand">简信广告 · 广告主后台</div>'
+    + '<div class="hlinks"><span id="header-company">' + esc(company) + '</span>'
+    + '<a href="/ads/publisher">流量主后台</a>'
+    + '<a href="https://jianim.com/ad/" target="_blank" rel="noopener">官网</a>'
+    + '<button id="logout-btn">退出登录</button></div></header>'
+    + '<div class="wrap"><nav id="side-nav">' + nav + '</nav><main id="main"></main></div>';
+  document.getElementById('logout-btn').addEventListener('click', function () { logout(false); });
+  var navBtns = document.querySelectorAll('#side-nav button');
+  Array.prototype.forEach.call(navBtns, function (b) {
+    b.addEventListener('click', function () { showSection(b.getAttribute('data-section')); });
+  });
+}
+
+function showSection(key) {
+  state.section = key;
+  var navBtns = document.querySelectorAll('#side-nav button');
+  Array.prototype.forEach.call(navBtns, function (b) {
+    b.classList.toggle('active', b.getAttribute('data-section') === key);
+  });
+  if (key === 'overview') renderOverview();
+  else if (key === 'campaigns') renderCampaigns();
+  else if (key === 'report') renderReport();
+  else if (key === 'funds') renderFunds();
+  else if (key === 'settings') renderSettings();
+}
+
+function mainEl() { return document.getElementById('main'); }
+function loadingHTML() { return '<div class="card"><p class="muted">加载中…</p></div>'; }
+
+function loadMeta() {
+  if (state.meta) return Promise.resolve(state.meta);
+  return api('/api/ads/meta').then(function (meta) { state.meta = meta; return meta; });
+}
+function loadCampaigns() {
+  return api('/api/ads/campaigns').then(function (list) {
+    state.campaigns = Array.isArray(list) ? list : [];
+    return state.campaigns;
+  });
+}
+function refreshAccount() {
+  return api('/api/ads/me').then(function (account) {
+    state.account = account;
+    var el = document.getElementById('header-company');
+    if (el) el.textContent = account.company || account.email || '';
+    return account;
+  });
+}
+
+/* ---------- 通用组件 ---------- */
+var STATUS_MAP = {
+  pending: { label: '待审核', cls: 'pending' },
+  active: { label: '投放中', cls: '' },
+  paused: { label: '已暂停', cls: 'paused' },
+  rejected: { label: '已驳回', cls: 'rejected' }
+};
+function statusBadge(status) {
+  var s = STATUS_MAP[status] || { label: status || '未知', cls: 'paused' };
+  return '<span class="badge' + (s.cls ? ' ' + s.cls : '') + '">' + esc(s.label) + '</span>';
+}
+
+function chartHTML(daily) {
+  if (!daily || !daily.length) return '<p class="muted">暂无数据</p>';
+  var max = 0;
+  daily.forEach(function (d) { if (num(d.spend) > max) max = num(d.spend); });
+  var today = todayStr();
+  var cols = daily.map(function (d, i) {
+    var spend = num(d.spend);
+    var h = max > 0 ? Math.max(2, Math.round(spend / max * 150)) : 2;
+    var date = fmtDate(d.date);
+    var title = date + ' 消耗 ' + fmtMoney(spend) + '，曝光 ' + fmtInt(d.impressions) + '，点击 ' + fmtInt(d.clicks);
+    var label = (i % 2 === 0) ? date.slice(5) : '';
+    return '<div class="bar-col"><div class="bar-track">'
+      + '<div class="bar' + (date === today ? ' today' : '') + '" style="height:' + h + 'px" title="' + esc(title) + '"></div>'
+      + '</div><div class="bar-label">' + esc(label) + '</div></div>';
+  }).join('');
+  return '<div class="chart">' + cols + '</div>';
+}
+
+function statCard(label, value) {
+  return '<div class="stat"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>';
+}
+
+/* ---------- 概览 ---------- */
+function renderOverview() {
+  mainEl().innerHTML = loadingHTML();
+  Promise.all([
+    api('/api/ads/advertiser/overview'),
+    loadCampaigns()
+  ]).then(function (results) {
+    if (state.section !== 'overview') return;
+    state.overview = results[0];
+    if (results[0] && results[0].account) {
+      state.account = results[0].account;
+      var el = document.getElementById('header-company');
+      if (el) el.textContent = state.account.company || state.account.email || '';
+    }
+    drawOverview();
+  }).catch(handleErr);
+}
+
+function drawOverview() {
+  var ov = state.overview || {};
+  var account = ov.account || state.account || {};
+  var totals = ov.totals || {};
+  var html = '<h2>概览</h2>';
+  if (num(ov.pendingCount) > 0) {
+    html += '<div class="notice-amber">有 ' + fmtInt(ov.pendingCount) + ' 个广告计划待平台审核，通过后开始投放</div>';
+  }
+  html += '<div class="grid" style="margin-bottom:16px">'
+    + statCard('可用余额', fmtMoney(account.available != null ? account.available : account.balance))
+    + statCard('近14天消耗', fmtMoney(totals.spend))
+    + statCard('近14天曝光', fmtInt(totals.impressions))
+    + statCard('近14天点击', fmtInt(totals.clicks))
+    + statCard('点击率', ctrOf(totals.clicks, totals.impressions))
+    + statCard('投放中计划', fmtInt(ov.activeCount))
+    + '</div>';
+  html += '<div class="card"><h3>近14天每日消耗</h3>' + chartHTML(ov.daily || []) + '</div>';
+  html += '<div class="card"><div class="row-between"><h3>广告计划</h3>'
+    + '<button class="btn" id="ov-new">新建广告计划</button></div>';
+  if (!state.campaigns.length) {
+    html += '<div class="empty"><div>还没有广告计划，创建第一个计划开始投放吧</div>'
+      + '<button class="btn" id="ov-new-empty">新建广告计划</button></div>';
+  } else {
+    html += '<div class="table-wrap"><table><thead><tr>'
+      + '<th>计划名称</th><th>版位</th><th>状态</th><th>日预算</th><th>近7天曝光</th><th>近7天点击</th><th>近7天消耗</th>'
+      + '</tr></thead><tbody>'
+      + state.campaigns.map(function (c) {
+          var s = c.stats7 || {};
+          return '<tr><td>' + esc(c.name) + '</td>'
+            + '<td>' + esc(c.placementLabel || c.placement || '—') + '</td>'
+            + '<td>' + statusBadge(c.status) + '</td>'
+            + '<td>' + fmtMoney(c.dailyBudget) + '</td>'
+            + '<td>' + fmtInt(s.impressions) + '</td>'
+            + '<td>' + fmtInt(s.clicks) + '</td>'
+            + '<td>' + fmtMoney(s.spend) + '</td></tr>';
+        }).join('')
+      + '</tbody></table></div>';
+  }
+  html += '</div>';
+  mainEl().innerHTML = html;
+  document.getElementById('ov-new').addEventListener('click', function () { openEditor(null); });
+  var emptyBtn = document.getElementById('ov-new-empty');
+  if (emptyBtn) emptyBtn.addEventListener('click', function () { openEditor(null); });
+}
+
+/* ---------- 广告计划 ---------- */
+function renderCampaigns() {
+  mainEl().innerHTML = loadingHTML();
+  loadCampaigns().then(function () {
+    if (state.section !== 'campaigns') return;
+    drawCampaigns();
+  }).catch(handleErr);
+}
+
+function drawCampaigns() {
+  var html = '<div class="row-between"><h2>广告计划</h2>'
+    + '<button class="btn" id="cp-new">新建广告计划</button></div>'
+    + '<div class="card">';
+  if (!state.campaigns.length) {
+    html += '<div class="empty"><div>还没有广告计划</div>'
+      + '<button class="btn" id="cp-new-empty">新建广告计划</button></div>';
+  } else {
+    html += '<div class="table-wrap"><table><thead><tr>'
+      + '<th>计划名称</th><th>版位</th><th>推广目标</th><th>状态</th><th>日预算</th><th>总预算</th>'
+      + '<th>投放周期</th><th>近7天曝光</th><th>近7天点击</th><th>近7天消耗</th><th>操作</th>'
+      + '</tr></thead><tbody>'
+      + state.campaigns.map(function (c) {
+          var s = c.stats7 || {};
+          var period = fmtDate(c.startDate) + ' 至 ' + (c.endDate ? fmtDate(c.endDate) : '不限');
+          var actions = '<button class="btn ghost sm" data-act="edit" data-id="' + esc(c.id) + '">编辑</button>';
+          if (c.status === 'active') {
+            actions += '<button class="btn ghost sm" data-act="pause" data-id="' + esc(c.id) + '">暂停</button>';
+          } else if (c.status === 'paused') {
+            actions += '<button class="btn ghost sm" data-act="resume" data-id="' + esc(c.id) + '">恢复</button>';
+          }
+          actions += '<button class="btn ghost sm" data-act="stats" data-id="' + esc(c.id) + '">数据</button>'
+            + '<button class="btn danger sm" data-act="delete" data-id="' + esc(c.id) + '">删除</button>';
+          return '<tr><td>' + esc(c.name)
+            + (c.status === 'rejected' && c.reviewNote
+                ? '<div class="review-note">驳回原因：' + esc(c.reviewNote) + '</div>' : '')
+            + '</td>'
+            + '<td>' + esc(c.placementLabel || c.placement || '—') + '</td>'
+            + '<td>' + esc(c.objectiveLabel || c.objective || '—') + '</td>'
+            + '<td>' + statusBadge(c.status) + '</td>'
+            + '<td>' + fmtMoney(c.dailyBudget) + '</td>'
+            + '<td>' + (num(c.totalBudget) > 0 ? fmtMoney(c.totalBudget) : '不限') + '</td>'
+            + '<td>' + esc(period) + '</td>'
+            + '<td>' + fmtInt(s.impressions) + '</td>'
+            + '<td>' + fmtInt(s.clicks) + '</td>'
+            + '<td>' + fmtMoney(s.spend) + '</td>'
+            + '<td class="actions-cell">' + actions + '</td></tr>';
+        }).join('')
+      + '</tbody></table></div>';
+  }
+  html += '</div>';
+  mainEl().innerHTML = html;
+  document.getElementById('cp-new').addEventListener('click', function () { openEditor(null); });
+  var emptyBtn = document.getElementById('cp-new-empty');
+  if (emptyBtn) emptyBtn.addEventListener('click', function () { openEditor(null); });
+  var btns = mainEl().querySelectorAll('button[data-act]');
+  Array.prototype.forEach.call(btns, function (b) {
+    b.addEventListener('click', function () {
+      campaignAction(b.getAttribute('data-act'), b.getAttribute('data-id'));
+    });
+  });
+}
+
+function findCampaign(id) {
+  for (var i = 0; i < state.campaigns.length; i++) {
+    if (String(state.campaigns[i].id) === String(id)) return state.campaigns[i];
+  }
+  return null;
+}
+
+function campaignAction(act, id) {
+  var c = findCampaign(id);
+  if (act === 'edit') {
+    if (c) openEditor(c);
+  } else if (act === 'stats') {
+    state.reportCampaignId = String(id);
+    showSection('report');
+  } else if (act === 'pause' || act === 'resume') {
+    var status = act === 'pause' ? 'paused' : 'active';
+    api('/api/ads/campaigns/' + encodeURIComponent(id) + '/status', {
+      method: 'POST', body: { status: status }
+    }).then(function () {
+      toast(status === 'paused' ? '计划已暂停' : '计划已恢复投放');
+      renderCampaigns();
+    }).catch(handleErr);
+  } else if (act === 'delete') {
+    if (!window.confirm('确定要删除广告计划「' + (c ? c.name : '') + '」吗？删除后不可恢复。')) return;
+    api('/api/ads/campaigns/' + encodeURIComponent(id), { method: 'DELETE' })
+      .then(function () {
+        toast('计划已删除');
+        renderCampaigns();
+      }).catch(handleErr);
+  }
+}
+
+/* ---------- 计划编辑器 ---------- */
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+function chipGroupHTML(name, options, selected) {
+  selected = selected || [];
+  return '<div class="chips">' + (options || []).map(function (opt) {
+    var checked = selected.indexOf(opt) >= 0 ? ' checked' : '';
+    return '<label class="chip"><input type="checkbox" name="' + name + '" value="' + esc(opt) + '"' + checked + '>' + esc(opt) + '</label>';
+  }).join('') + '</div>';
+}
+
+function openEditor(campaign) {
+  loadMeta().then(function (meta) {
+    drawEditor(campaign, meta);
+  }).catch(handleErr);
+}
+
+function drawEditor(campaign, meta) {
+  var isEdit = !!campaign;
+  var c = campaign || {};
+  var t = c.targeting || {};
+  var cr = c.creative || {};
+  var gender = t.gender || 'all';
+  if (gender === '全部') gender = 'all';
+  if (gender === '男') gender = 'male';
+  if (gender === '女') gender = 'female';
+
+  var placementOpts = (meta.placements || []).map(function (p) {
+    var sel = c.placement === p.key ? ' selected' : '';
+    return '<option value="' + esc(p.key) + '"' + sel + '>' + esc(p.label) + '（CPM ' + fmtMoney(p.cpm) + '）</option>';
+  }).join('');
+  var objectiveOpts = (meta.objectives || []).map(function (o) {
+    var sel = c.objective === o.key ? ' selected' : '';
+    return '<option value="' + esc(o.key) + '"' + sel + '>' + esc(o.label) + '</option>';
+  }).join('');
+
+  var reReviewHint = '';
+  if (isEdit && (c.status === 'active' || c.status === 'paused' || c.status === 'rejected')) {
+    reReviewHint = '<div class="notice-amber" style="margin-top:14px">修改版位或创意后需重新审核，审核通过前计划将暂停投放。</div>';
+  }
+
+  var html = '<div class="modal-overlay" id="editor-overlay"><div class="modal-box">'
+    + '<button class="modal-close" id="editor-close" aria-label="关闭">×</button>'
+    + '<h2>' + (isEdit ? '编辑广告计划' : '新建广告计划') + '</h2>'
+    + reReviewHint
+    + '<div class="editor-cols"><div>'
+    + '<label>计划名称</label><input id="f-name" type="text" placeholder="请输入计划名称" value="' + esc(c.name || '') + '">'
+    + '<div class="form-cols"><div>'
+    + '<label>投放版位</label><select id="f-placement">' + placementOpts + '</select></div><div>'
+    + '<label>推广目标</label><select id="f-objective">' + objectiveOpts + '</select></div></div>'
+    + '<div class="form-cols"><div>'
+    + '<label>日预算（元）</label><input id="f-daily" type="number" min="0" step="0.01" placeholder="如 500" value="' + esc(c.dailyBudget != null ? c.dailyBudget : '') + '"></div><div>'
+    + '<label>总预算（元）</label><input id="f-total" type="number" min="0" step="0.01" placeholder="0 表示不限" value="' + esc(c.totalBudget != null ? c.totalBudget : 0) + '">'
+    + '<div class="hint">填 0 表示不限制总预算</div></div></div>'
+    + '<div class="form-cols"><div>'
+    + '<label>开始日期</label><input id="f-start" type="date" value="' + esc(c.startDate ? fmtDate(c.startDate) : todayStr()) + '"></div><div>'
+    + '<label>结束日期（可选）</label><input id="f-end" type="date" value="' + esc(c.endDate ? fmtDate(c.endDate) : '') + '"></div></div>'
+    + '<label>定向 · 性别</label><div class="radio-row">'
+    + '<label><input type="radio" name="f-gender" value="all"' + (gender === 'all' ? ' checked' : '') + '>全部</label>'
+    + '<label><input type="radio" name="f-gender" value="male"' + (gender === 'male' ? ' checked' : '') + '>男</label>'
+    + '<label><input type="radio" name="f-gender" value="female"' + (gender === 'female' ? ' checked' : '') + '>女</label>'
+    + '</div>'
+    + '<div class="form-cols"><div>'
+    + '<label>定向 · 年龄下限</label><input id="f-age-min" type="number" min="0" max="120" value="' + esc(t.ageMin != null ? t.ageMin : 18) + '"></div><div>'
+    + '<label>定向 · 年龄上限</label><input id="f-age-max" type="number" min="0" max="120" value="' + esc(t.ageMax != null ? t.ageMax : 65) + '"></div></div>'
+    + '<label>定向 · 地区（不选表示全部地区）</label>' + chipGroupHTML('f-regions', meta.regions, t.regions)
+    + '<label>定向 · 兴趣（不选表示不限兴趣）</label>' + chipGroupHTML('f-interests', meta.interests, t.interests)
+    + '<label>创意 · 广告标题</label><input id="f-title" type="text" placeholder="请输入广告标题" value="' + esc(cr.title || '') + '">'
+    + '<label>创意 · 广告描述</label><textarea id="f-desc" placeholder="请输入广告描述">' + esc(cr.desc || '') + '</textarea>'
+    + '<label>创意 · 图片链接（可选）</label><input id="f-image" type="url" placeholder="https://…" value="' + esc(cr.imageUrl || '') + '">'
+    + '<label>创意 · 落地页链接</label><input id="f-landing" type="url" placeholder="https://…" value="' + esc(cr.landingUrl || '') + '">'
+    + '</div>'
+    + '<div><label style="margin-top:0">创意预览</label><div class="preview-card" id="creative-preview"></div></div>'
+    + '</div>'
+    + '<div class="modal-actions">'
+    + '<button class="btn ghost" id="editor-cancel">取消</button>'
+    + '<button class="btn" id="editor-save">' + (isEdit ? '保存修改' : '提交审核') + '</button>'
+    + '</div></div></div>';
+  document.getElementById('modal-root').innerHTML = html;
+
+  function updatePreview() {
+    var title = document.getElementById('f-title').value.trim() || '广告标题';
+    var desc = document.getElementById('f-desc').value.trim() || '广告描述将显示在这里';
+    var imageUrl = document.getElementById('f-image').value.trim();
+    var placementSel = document.getElementById('f-placement');
+    var placementLabel = placementSel.options.length
+      ? placementSel.options[placementSel.selectedIndex].textContent.replace(/（CPM.*）$/, '')
+      : '';
+    var img = /^https?:\/\//i.test(imageUrl)
+      ? '<img src="' + esc(imageUrl) + '" alt="">' : '';
+    document.getElementById('creative-preview').innerHTML = img
+      + '<div class="preview-body"><div class="preview-title">' + esc(title) + '</div>'
+      + '<div class="preview-desc">' + esc(desc) + '</div>'
+      + '<div class="preview-meta"><span class="badge">广告</span>'
+      + '<span class="muted">' + esc(placementLabel) + '</span></div></div>';
+  }
+  ['f-title', 'f-desc', 'f-image', 'f-placement'].forEach(function (id) {
+    document.getElementById(id).addEventListener('input', updatePreview);
+    document.getElementById(id).addEventListener('change', updatePreview);
+  });
+  updatePreview();
+
+  document.getElementById('editor-close').addEventListener('click', closeModal);
+  document.getElementById('editor-cancel').addEventListener('click', closeModal);
+  document.getElementById('editor-overlay').addEventListener('click', function (e) {
+    if (e.target === this) closeModal();
+  });
+  document.getElementById('editor-save').addEventListener('click', function () {
+    saveCampaign(campaign);
+  });
+}
+
+function checkedValues(name) {
+  var boxes = document.querySelectorAll('input[name="' + name + '"]:checked');
+  return Array.prototype.map.call(boxes, function (b) { return b.value; });
+}
+function isHttpUrl(s) { return /^https?:\/\/.+/i.test(s); }
+
+function saveCampaign(campaign) {
+  var name = document.getElementById('f-name').value.trim();
+  var placement = document.getElementById('f-placement').value;
+  var objective = document.getElementById('f-objective').value;
+  var dailyBudget = Number(document.getElementById('f-daily').value);
+  var totalBudget = Number(document.getElementById('f-total').value || 0);
+  var startDate = document.getElementById('f-start').value;
+  var endDate = document.getElementById('f-end').value;
+  var genderEl = document.querySelector('input[name="f-gender"]:checked');
+  var gender = genderEl ? genderEl.value : 'all';
+  var ageMin = Number(document.getElementById('f-age-min').value);
+  var ageMax = Number(document.getElementById('f-age-max').value);
+  var title = document.getElementById('f-title').value.trim();
+  var desc = document.getElementById('f-desc').value.trim();
+  var imageUrl = document.getElementById('f-image').value.trim();
+  var landingUrl = document.getElementById('f-landing').value.trim();
+
+  if (!name) { toast('请输入计划名称'); return; }
+  if (!placement) { toast('请选择投放版位'); return; }
+  if (!objective) { toast('请选择推广目标'); return; }
+  if (!(dailyBudget > 0)) { toast('日预算必须大于 0'); return; }
+  if (!(totalBudget >= 0)) { toast('总预算不能为负数'); return; }
+  if (!startDate) { toast('请选择开始日期'); return; }
+  if (endDate && endDate < startDate) { toast('结束日期不能早于开始日期'); return; }
+  if (!(ageMin >= 0) || !(ageMax >= ageMin)) { toast('年龄范围不正确'); return; }
+  if (!title) { toast('请输入广告标题'); return; }
+  if (imageUrl && !isHttpUrl(imageUrl)) { toast('图片链接须以 http:// 或 https:// 开头'); return; }
+  if (landingUrl && !isHttpUrl(landingUrl)) { toast('落地页链接须以 http:// 或 https:// 开头'); return; }
+
+  var payload = {
+    name: name,
+    placement: placement,
+    objective: objective,
+    dailyBudget: dailyBudget,
+    totalBudget: totalBudget,
+    startDate: startDate,
+    endDate: endDate || null,
+    targeting: {
+      gender: gender,
+      ageMin: ageMin,
+      ageMax: ageMax,
+      regions: checkedValues('f-regions'),
+      interests: checkedValues('f-interests')
+    },
+    creative: { title: title, desc: desc, imageUrl: imageUrl, landingUrl: landingUrl }
+  };
+
+  var btn = document.getElementById('editor-save');
+  btn.disabled = true;
+  var req = campaign
+    ? api('/api/ads/campaigns/' + encodeURIComponent(campaign.id), { method: 'PUT', body: payload })
+    : api('/api/ads/campaigns', { method: 'POST', body: payload });
+  req.then(function () {
+    closeModal();
+    toast(campaign ? '计划已保存' : '计划已提交，等待平台审核');
+    if (state.section === 'overview') renderOverview();
+    else renderCampaigns();
+  }).catch(function (err) {
+    btn.disabled = false;
+    handleErr(err);
+  });
+}
+
+/* ---------- 数据报表 ---------- */
+function renderReport() {
+  mainEl().innerHTML = loadingHTML();
+  loadCampaigns().then(function () {
+    if (state.section !== 'report') return;
+    if (!state.campaigns.length) {
+      mainEl().innerHTML = '<h2>数据报表</h2><div class="card"><div class="empty">'
+        + '<div>还没有广告计划，创建计划后可在这里查看投放数据</div>'
+        + '<button class="btn" id="rp-new">新建广告计划</button></div></div>';
+      document.getElementById('rp-new').addEventListener('click', function () { openEditor(null); });
+      return;
+    }
+    if (!findCampaign(state.reportCampaignId)) {
+      state.reportCampaignId = String(state.campaigns[0].id);
+    }
+    drawReportShell();
+    loadReportStats();
+  }).catch(handleErr);
+}
+
+function drawReportShell() {
+  var opts = state.campaigns.map(function (c) {
+    var sel = String(c.id) === String(state.reportCampaignId) ? ' selected' : '';
+    return '<option value="' + esc(c.id) + '"' + sel + '>' + esc(c.name) + '</option>';
+  }).join('');
+  var daysBtns = [7, 14, 30].map(function (d) {
+    return '<button data-days="' + d + '"' + (state.reportDays === d ? ' class="active"' : '') + '>近' + d + '天</button>';
+  }).join('');
+  mainEl().innerHTML = '<h2>数据报表</h2>'
+    + '<div class="card"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">'
+    + '<div style="flex:1;min-width:200px"><label style="margin-top:0">广告计划</label>'
+    + '<select id="rp-campaign">' + opts + '</select></div>'
+    + '<div><label style="margin-top:0">时间范围</label><div class="days-toggle">' + daysBtns + '</div></div>'
+    + '</div></div>'
+    + '<div id="rp-body">' + loadingHTML() + '</div>';
+  document.getElementById('rp-campaign').addEventListener('change', function () {
+    state.reportCampaignId = this.value;
+    loadReportStats();
+  });
+  var btns = mainEl().querySelectorAll('.days-toggle button');
+  Array.prototype.forEach.call(btns, function (b) {
+    b.addEventListener('click', function () {
+      state.reportDays = Number(b.getAttribute('data-days'));
+      Array.prototype.forEach.call(btns, function (x) {
+        x.classList.toggle('active', x === b);
+      });
+      loadReportStats();
+    });
+  });
+}
+
+function loadReportStats() {
+  var body = document.getElementById('rp-body');
+  if (body) body.innerHTML = loadingHTML();
+  api('/api/ads/campaigns/' + encodeURIComponent(state.reportCampaignId) + '/stats?days=' + state.reportDays)
+    .then(function (stats) {
+      if (state.section !== 'report') return;
+      state.reportStats = stats;
+      drawReportStats(stats);
+    }).catch(handleErr);
+}
+
+function drawReportStats(stats) {
+  var totals = (stats && stats.totals) || {};
+  var daily = (stats && stats.daily) || [];
+  var impressions = num(totals.impressions);
+  var clicks = num(totals.clicks);
+  var spend = num(totals.spend);
+  var cpc = clicks > 0 ? spend / clicks : 0;
+  var cpm = impressions > 0 ? spend / impressions * 1000 : 0;
+  var html = '<div class="grid" style="margin-bottom:16px">'
+    + statCard('曝光', fmtInt(impressions))
+    + statCard('点击', fmtInt(clicks))
+    + statCard('消耗', fmtMoney(spend))
+    + statCard('点击率 CTR', ctrOf(clicks, impressions))
+    + statCard('平均点击成本 CPC', fmtMoney(cpc))
+    + statCard('千次曝光成本 CPM', fmtMoney(cpm))
+    + '</div>'
+    + '<div class="card"><h3>每日消耗</h3>' + chartHTML(daily) + '</div>'
+    + '<div class="card"><h3>每日数据</h3>';
+  if (!daily.length) {
+    html += '<p class="muted">该时间范围内暂无数据</p>';
+  } else {
+    var rows = daily.slice().reverse().map(function (d) {
+      return '<tr><td>' + esc(fmtDate(d.date)) + '</td>'
+        + '<td>' + fmtInt(d.impressions) + '</td>'
+        + '<td>' + fmtInt(d.clicks) + '</td>'
+        + '<td>' + ctrOf(d.clicks, d.impressions) + '</td>'
+        + '<td>' + fmtMoney(d.spend) + '</td></tr>';
+    }).join('');
+    html += '<div class="table-wrap"><table><thead><tr>'
+      + '<th>日期</th><th>曝光</th><th>点击</th><th>CTR</th><th>消耗</th>'
+      + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  html += '</div>';
+  var body = document.getElementById('rp-body');
+  if (body) body.innerHTML = html;
+}
+
+/* ---------- 账户资金 ---------- */
+function renderFunds() {
+  mainEl().innerHTML = loadingHTML();
+  Promise.all([refreshAccount(), api('/api/ads/transactions')])
+    .then(function (results) {
+      if (state.section !== 'funds') return;
+      state.transactions = Array.isArray(results[1]) ? results[1] : [];
+      drawFunds();
+    }).catch(handleErr);
+}
+
+function drawFunds() {
+  var a = state.account || {};
+  var quick = [500, 1000, 5000, 10000].map(function (v) {
+    return '<button data-amount="' + v + '">' + fmtMoney(v) + '</button>';
+  }).join('');
+  var html = '<h2>账户资金</h2>'
+    + '<div class="grid" style="margin-bottom:16px">'
+    + statCard('账户余额', fmtMoney(a.balance))
+    + statCard('累计消耗', fmtMoney(a.spent))
+    + statCard('可用余额', fmtMoney(a.available != null ? a.available : a.balance))
+    + '</div>'
+    + '<div class="card"><h3>账户充值</h3>'
+    + '<div class="quick-amounts" id="quick-amounts">' + quick + '</div>'
+    + '<label>充值金额（元）</label>'
+    + '<input id="recharge-amount" type="number" min="0" step="0.01" placeholder="请输入充值金额" style="max-width:320px">'
+    + '<div style="margin-top:16px"><button class="btn" id="recharge-btn">立即充值</button></div>'
+    + '<p class="muted" style="margin-bottom:0">充值即时到账，用于广告投放消耗。</p></div>'
+    + '<div class="card"><h3>资金流水</h3>';
+  if (!state.transactions || !state.transactions.length) {
+    html += '<p class="muted">暂无资金流水</p>';
+  } else {
+    html += '<div class="table-wrap"><table><thead><tr>'
+      + '<th>时间</th><th>类型</th><th>金额</th><th>说明</th>'
+      + '</tr></thead><tbody>'
+      + state.transactions.map(function (tx) {
+          var typeLabel = tx.type === 'recharge' ? '充值' : (tx.type === 'withdraw' ? '提现' : tx.type);
+          return '<tr><td>' + esc(fmtTime(tx.time)) + '</td>'
+            + '<td>' + esc(typeLabel) + '</td>'
+            + '<td>' + fmtMoney(tx.amount) + '</td>'
+            + '<td>' + esc(tx.note || '—') + '</td></tr>';
+        }).join('')
+      + '</tbody></table></div>';
+  }
+  html += '</div>';
+  mainEl().innerHTML = html;
+
+  var quickBtns = document.querySelectorAll('#quick-amounts button');
+  Array.prototype.forEach.call(quickBtns, function (b) {
+    b.addEventListener('click', function () {
+      document.getElementById('recharge-amount').value = b.getAttribute('data-amount');
+      Array.prototype.forEach.call(quickBtns, function (x) {
+        x.classList.toggle('active', x === b);
+      });
+    });
+  });
+  document.getElementById('recharge-btn').addEventListener('click', function () {
+    var amount = Number(document.getElementById('recharge-amount').value);
+    if (!(amount > 0)) { toast('请输入大于 0 的充值金额'); return; }
+    var btn = this;
+    btn.disabled = true;
+    api('/api/ads/recharge', { method: 'POST', body: { amount: amount } })
+      .then(function (account) {
+        state.account = account;
+        toast('充值成功，已到账 ' + fmtMoney(amount));
+        renderFunds();
+      }).catch(function (err) {
+        btn.disabled = false;
+        handleErr(err);
+      });
+  });
+}
+
+/* ---------- 账户设置 ---------- */
+function renderSettings() {
+  mainEl().innerHTML = loadingHTML();
+  refreshAccount().then(function () {
+    if (state.section !== 'settings') return;
+    drawSettings();
+  }).catch(handleErr);
+}
+
+function drawSettings() {
+  var a = state.account || {};
+  var statusLabel = a.status === 'active' ? '正常' : (a.status || '—');
+  mainEl().innerHTML = '<h2>账户设置</h2><div class="card" style="max-width:560px">'
+    + '<label>邮箱</label><input type="email" value="' + esc(a.email || '') + '" readonly>'
+    + '<label>公司 / 主体名称</label><input id="set-company" type="text" value="' + esc(a.company || '') + '">'
+    + '<label>联系人</label><input id="set-contact" type="text" value="' + esc(a.contact || '') + '">'
+    + '<label>手机号</label><input id="set-phone" type="tel" value="' + esc(a.phone || '') + '">'
+    + '<label>注册时间</label><input type="text" value="' + esc(fmtTime(a.createdAt)) + '" readonly>'
+    + '<label>账户状态</label><input type="text" value="' + esc(statusLabel) + '" readonly>'
+    + '<div style="margin-top:20px"><button class="btn" id="settings-save">保存</button></div>'
+    + '</div>';
+  document.getElementById('settings-save').addEventListener('click', function () {
+    var company = document.getElementById('set-company').value.trim();
+    var contact = document.getElementById('set-contact').value.trim();
+    var phone = document.getElementById('set-phone').value.trim();
+    if (!company) { toast('请输入公司 / 主体名称'); return; }
+    if (!contact) { toast('请输入联系人'); return; }
+    if (!phone) { toast('请输入手机号'); return; }
+    var btn = this;
+    btn.disabled = true;
+    api('/api/ads/me', { method: 'PUT', body: { company: company, contact: contact, phone: phone } })
+      .then(function (account) {
+        state.account = account;
+        var el = document.getElementById('header-company');
+        if (el) el.textContent = account.company || account.email || '';
+        btn.disabled = false;
+        toast('账户信息已保存');
+      }).catch(function (err) {
+        btn.disabled = false;
+        handleErr(err);
+      });
+  });
+}
+
+/* ---------- 启动 ---------- */
+if (state.token) {
+  api('/api/ads/me').then(function (account) {
+    state.account = account;
+    enterApp();
+  }).catch(function () {
+    /* 401 已在 api() 中清理 token 并回到登录页；其他错误也回到登录页 */
+    if (state.token) {
+      state.token = '';
+      localStorage.removeItem(TOKEN_KEY);
+    }
+    renderAuth();
+  });
+} else {
+  renderAuth();
+}
+</script>
+</body>
+</html>

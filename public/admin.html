@@ -24,6 +24,7 @@ h2{margin:0 0 12px;font-size:20px}.muted{color:#888;font-size:13px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-align:top;word-break:break-word}
 th{color:#666;background:#fafafa}.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;background:#e8f8ef;color:#07c160}
 .badge.draft{background:#fef3c7;color:#92400e}
+.badge.pending{background:#fef3c7;color:#92400e}.badge.paused{background:#eee;color:#666}.badge.rejected{background:#fde8e8;color:#c81e1e}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .stat{background:#fff;border-radius:10px;padding:16px}.stat b{font-size:26px;display:block}.stat span{color:#888;font-size:13px}
 .bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0}.bar i{display:block;height:14px;background:#07c160;border-radius:3px;min-width:2px}
@@ -95,7 +96,7 @@ function enter(){ $('#login').style.display='none'; $('#app').style.display='blo
 
 const SECTIONS = [
   ['dashboard','总览'],['platforms','平台版本'],['releases','更新日志'],['products','生态产品'],
-  ['extras','特色版本'],['pages','内容页面'],['faqs','常见问题'],['settings','站点设置'],
+  ['extras','特色版本'],['pages','内容页面'],['faqs','常见问题'],['ads','广告系统'],['settings','站点设置'],
   ['apikeys','API 密钥'],['logs','调用日志'],['docs','接口文档'],
 ];
 let current = 'dashboard';
@@ -105,7 +106,7 @@ function buildNav(){
 function show(k){
   current = k;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active', b.dataset.k===k));
-  ({dashboard:showDashboard, settings:showSettings, apikeys:showKeys, logs:showLogs, docs:showDocs}[k] || (()=>showList(k)))();
+  ({dashboard:showDashboard, settings:showSettings, apikeys:showKeys, logs:showLogs, docs:showDocs, ads:showAds}[k] || (()=>showList(k)))();
 }
 </script>
 <script>
@@ -302,6 +303,89 @@ async function showLogs(){
 async function clearLogs(){
   if(!confirm('确定清空全部调用日志吗？')) return;
   await api('/api/admin/logs/clear',{method:'POST',body:'{}'}); toast('已清空'); showLogs();
+}
+
+
+// ---------- 广告系统 ----------
+function money(n){ return '¥' + Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function adBadge(st){
+  const map = {pending:['待审核','pending'],active:['投放中',''],paused:['已暂停','paused'],rejected:['已驳回','rejected']};
+  const m = map[st] || [st,''];
+  return `<span class="badge ${m[1]}">${m[0]}</span>`;
+}
+async function showAds(){
+  const m = $('#main'); m.innerHTML = '<h2>广告系统</h2><p class="muted">加载中…</p>';
+  try{
+    const [ov, campaigns, placements, accounts] = await Promise.all([
+      api('/api/admin/ads/overview'), api('/api/admin/ads/campaigns'),
+      api('/api/admin/ads/placements'), api('/api/admin/ads/accounts')]);
+    const cards = [
+      [ov.accounts,'广告账户'],[ov.campaigns+'（待审核 '+ov.pendingCampaigns+'）','广告计划'],
+      [ov.activeCampaigns,'投放中计划'],[ov.placements+'（待审核 '+ov.pendingPlacements+'）','广告位'],
+      [ov.activePlacements,'已启用广告位'],[money(ov.totalSpend),'累计消耗'],[money(ov.totalRevenue),'累计分成收益'],
+    ].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+    const cRows = campaigns.map(c=>`<tr>
+      <td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.creative&&c.creative.title||'')}</span>${c.status==='rejected'&&c.reviewNote?`<br><span style="color:#c81e1e;font-size:12px">驳回：${esc(c.reviewNote)}</span>`:''}</td>
+      <td>${esc(c.accountCompany||'')}<br><span class="muted">${esc(c.accountEmail||'')}</span></td>
+      <td>${esc(c.placementLabel)}<br><span class="muted">${esc(c.objectiveLabel)}</span></td>
+      <td>${money(c.dailyBudget)}/天${c.totalBudget?`<br><span class="muted">总 ${money(c.totalBudget)}</span>`:''}</td>
+      <td>${adBadge(c.status)}</td>
+      <td>${money(c.stats7.spend)}<br><span class="muted">曝光 ${Number(c.stats7.impressions).toLocaleString()}</span></td>
+      <td>${c.status==='pending'?`<button class="btn sm" onclick="reviewCampaign(${c.id},true)">通过</button><button class="btn sm danger" onclick="reviewCampaign(${c.id},false)">驳回</button>`:''}
+          ${c.status==='active'||c.status==='paused'?`<button class="btn sm danger" onclick="reviewCampaign(${c.id},false)">下线</button>`:''}
+          ${c.status==='rejected'?`<button class="btn sm" onclick="reviewCampaign(${c.id},true)">通过</button>`:''}</td>
+    </tr>`).join('');
+    const pRows = placements.map(p=>`<tr>
+      <td><b>${esc(p.name)}</b>${p.status==='rejected'&&p.reviewNote?`<br><span style="color:#c81e1e;font-size:12px">驳回：${esc(p.reviewNote)}</span>`:''}</td>
+      <td>${esc(p.property)}<br><span class="muted">${esc(p.accountEmail||'')}</span></td>
+      <td>${esc(p.typeLabel)}<br><span class="muted">${esc(p.category)}</span></td>
+      <td>${p.status==='active'?'<span class="badge">已启用</span>':adBadge(p.status)}</td>
+      <td>${money(p.stats7.revenue)}<br><span class="muted">曝光 ${Number(p.stats7.impressions).toLocaleString()}</span></td>
+      <td>${p.status==='pending'?`<button class="btn sm" onclick="reviewPlacement(${p.id},true)">通过</button><button class="btn sm danger" onclick="reviewPlacement(${p.id},false)">驳回</button>`:''}
+          ${p.status==='active'||p.status==='paused'?`<button class="btn sm danger" onclick="reviewPlacement(${p.id},false)">下线</button>`:''}
+          ${p.status==='rejected'?`<button class="btn sm" onclick="reviewPlacement(${p.id},true)">通过</button>`:''}</td>
+    </tr>`).join('');
+    const aRows = accounts.map(a=>`<tr>
+      <td>${esc(a.email)}<br><span class="muted">${esc(a.company||'')}</span></td>
+      <td>${esc(a.contact||'—')}<br><span class="muted">${esc(a.phone||'')}</span></td>
+      <td>${money(a.balance)}<br><span class="muted">可用 ${money(a.available)}</span></td>
+      <td>${money(a.spent)}</td>
+      <td>${money(a.earnings)}<br><span class="muted">可提现 ${money(a.availableEarnings)}</span></td>
+      <td>${a.status==='disabled'?'<span class="badge rejected">已停用</span>':'<span class="badge">正常</span>'}</td>
+      <td>${a.status==='disabled'
+        ? `<button class="btn sm" onclick="setAccountStatus(${a.id},'active')">启用</button>`
+        : `<button class="btn sm danger" onclick="setAccountStatus(${a.id},'disabled')">停用</button>`}</td>
+    </tr>`).join('');
+    m.innerHTML = `<h2>广告系统</h2>
+      <p class="muted">广告主后台：<a href="/ads/advertiser" target="_blank">/ads/advertiser</a>　流量主后台：<a href="/ads/publisher" target="_blank">/ads/publisher</a>　官网广告页的「投放入口」与流量主按钮已接入这两个后台。</p>
+      <div class="grid">${cards}</div>
+      <div class="card"><h3>广告计划审核（${campaigns.length}）</h3>
+        <table><tr><th>计划 / 创意标题</th><th>广告主</th><th>版位 / 目标</th><th>预算</th><th>状态</th><th>近7天消耗</th><th>操作</th></tr>
+        ${cRows||'<tr><td colspan="7">暂无广告计划</td></tr>'}</table></div>
+      <div class="card"><h3>广告位审核（${placements.length}）</h3>
+        <table><tr><th>广告位</th><th>所属应用 / 账户</th><th>类型 / 类目</th><th>状态</th><th>近7天收益</th><th>操作</th></tr>
+        ${pRows||'<tr><td colspan="6">暂无广告位</td></tr>'}</table></div>
+      <div class="card"><h3>广告账户（${accounts.length}）</h3>
+        <table><tr><th>邮箱 / 主体</th><th>联系人</th><th>余额</th><th>累计消耗</th><th>累计收益</th><th>状态</th><th>操作</th></tr>
+        ${aRows||'<tr><td colspan="7">暂无广告账户</td></tr>'}</table></div>`;
+  }catch(e){ m.innerHTML = '<h2>广告系统</h2><p>加载失败：'+esc(e.message)+'</p>'; }
+}
+async function reviewCampaign(id, approve){
+  let note = '';
+  if(!approve){ note = prompt('驳回/下线原因（将显示给广告主）：','不符合投放规范'); if(note===null) return; }
+  try{ await api(`/api/admin/ads/campaigns/${id}/review`,{method:'POST',body:JSON.stringify({approve,note})});
+    toast(approve?'已通过，开始投放':'已驳回'); showAds(); }catch(e){ toast(e.message); }
+}
+async function reviewPlacement(id, approve){
+  let note = '';
+  if(!approve){ note = prompt('驳回/下线原因（将显示给流量主）：','不符合接入规范'); if(note===null) return; }
+  try{ await api(`/api/admin/ads/placements/${id}/review`,{method:'POST',body:JSON.stringify({approve,note})});
+    toast(approve?'已通过，开始产生收益':'已驳回'); showAds(); }catch(e){ toast(e.message); }
+}
+async function setAccountStatus(id, status){
+  if(status==='disabled' && !confirm('停用后该账户将无法登录广告后台，确定停用吗？')) return;
+  try{ await api(`/api/admin/ads/accounts/${id}/status`,{method:'POST',body:JSON.stringify({status})});
+    toast(status==='disabled'?'账户已停用':'账户已启用'); showAds(); }catch(e){ toast(e.message); }
 }
 
 // ---------- 接口文档 ----------

@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>简信广告 · 流量主后台</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307c160'/%3E%3Ctext x='32' y='45' font-size='36' font-family='Arial,sans-serif' font-weight='bold' fill='%23fff' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#222;background:#f4f6f5}
+a{color:#07c160}
+.btn{background:#07c160;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-size:14px}
+.btn.ghost{background:#fff;color:#333;border:1px solid #ddd}
+.btn.danger{background:#e5484d}
+.btn.sm{padding:4px 10px;font-size:13px;margin-right:4px}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+input,select,textarea{width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;font-size:14px;font-family:inherit}
+input[readonly]{background:#f7f7f7;color:#888}
+label{display:block;font-size:13px;color:#555;margin:12px 0 4px}
+#login{max-width:400px;margin:100px auto;background:#fff;padding:28px;border-radius:12px;box-shadow:0 2px 16px rgba(0,0,0,.08)}
+#login h1{color:#07c160;margin:0 0 4px;font-size:22px}
+#login .sub{color:#666;font-size:14px;margin:0 0 8px}
+.tabs{display:flex;gap:8px;margin:16px 0 4px}
+.tabs button{flex:1;background:#f4f6f5;border:1px solid #e3e3e3;border-radius:6px;padding:8px;font-size:14px;cursor:pointer;color:#555}
+.tabs button.active{background:#e8f8ef;border-color:#07c160;color:#07c160;font-weight:700}
+#app{display:none;min-height:100vh}
+header{background:#07c160;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header b{font-size:18px}
+header .hlinks{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}
+header .hlinks a{color:#fff;text-decoration:none}
+header .hlinks a:hover{text-decoration:underline}
+header .company{color:#dff5e8}
+.wrap{display:flex}
+nav{width:200px;background:#fff;min-height:calc(100vh - 52px);padding:12px 0;flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 20px;font-size:15px;cursor:pointer;border-left:3px solid transparent}
+nav button.active{background:#e8f8ef;border-left-color:#07c160;font-weight:700}
+main{flex:1;padding:20px;min-width:0}
+.card{background:#fff;border-radius:10px;padding:18px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.cardhead h2{margin:0}
+h2{margin:0 0 12px;font-size:20px}
+h3{margin:0 0 10px;font-size:16px}
+.muted{color:#888;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #eee;padding:8px 6px;text-align:left;vertical-align:top;word-break:break-word}
+th{color:#666;background:#fafafa}
+.tblwrap{overflow-x:auto}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;background:#e8f8ef;color:#07c160;white-space:nowrap}
+.badge.pending{background:#fef3c7;color:#92400e}
+.badge.paused{background:#eee;color:#666}
+.badge.rejected{background:#fde8e8;color:#c81e1e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.stat b{font-size:26px;display:block}
+.stat span{color:#888;font-size:13px}
+.notice{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:14px}
+.chart{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:8px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.chart .vbar{width:70%;max-width:38px;background:#07c160;border-radius:4px 4px 0 0;min-height:2px}
+.chart .vbar.today{background:#045c33}
+.chart .vbar.zero{background:#e5e5e5}
+.chart .dlabel{font-size:11px;color:#888;margin-top:6px;height:14px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.step{background:#f7fbf8;border:1px solid #e8f8ef;border-radius:10px;padding:14px}
+.step b{color:#07c160;display:block;margin-bottom:6px}
+.step p{margin:0;font-size:14px;color:#444;line-height:1.6}
+.empty{text-align:center;padding:28px 12px;color:#888}
+.empty p{margin:0 0 14px}
+.review-note{color:#c81e1e;font-size:12px;margin-top:4px}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.row .grow{flex:1;min-width:180px}
+#editor{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);overflow:auto;z-index:10}
+#editor .box{background:#fff;max-width:640px;margin:40px auto;padding:24px;border-radius:12px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:20;max-width:90vw;text-align:center}
+@media(max-width:700px){
+  .wrap{flex-direction:column}
+  nav{width:100%;min-height:0;display:flex;overflow-x:auto;padding:0}
+  nav button{white-space:nowrap;border-left:0;border-bottom:3px solid transparent;width:auto}
+  main{padding:14px}
+  #login{margin:40px 16px}
+  #editor .box{margin:20px 12px}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <h1>简信广告 · 流量主后台</h1>
+  <p class="sub">接入广告位，按曝光分成变现你的流量</p>
+  <div class="tabs">
+    <button type="button" id="tabLogin" class="active" onclick="setAuthMode('login')">登录</button>
+    <button type="button" id="tabRegister" onclick="setAuthMode('register')">注册</button>
+  </div>
+  <form onsubmit="return doAuth(event)">
+    <label>邮箱</label>
+    <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
+    <label>密码</label>
+    <input id="authPassword" type="password" placeholder="输入密码" autocomplete="current-password">
+    <div id="registerFields" style="display:none">
+      <label>主体名称（公司/个人）</label>
+      <input id="authCompany" type="text" placeholder="如：某某科技有限公司 / 张三" autocomplete="organization">
+      <label>联系人</label>
+      <input id="authContact" type="text" placeholder="联系人姓名（选填）" autocomplete="name">
+      <label>手机号</label>
+      <input id="authPhone" type="tel" placeholder="手机号（选填）" autocomplete="tel">
+    </div>
+    <div style="margin-top:18px"><button class="btn" id="authBtn" type="submit" style="width:100%">登录</button></div>
+  </form>
+  <p class="muted" style="text-align:center;margin-top:16px">
+    <a href="/ads/advertiser">广告主后台</a> · <a href="https://jianim.com/ad/" target="_blank" rel="noopener">简信广告官网</a>
+  </p>
+</div>
+
+<div id="app">
+  <header>
+    <b>简信广告 · 流量主后台</b>
+    <span class="hlinks">
+      <span class="company" id="who"></span>
+      <a href="/ads/advertiser">广告主后台</a>
+      <a href="https://jianim.com/ad/" target="_blank" rel="noopener">官网</a>
+      <button class="btn ghost sm" onclick="logout()">退出登录</button>
+    </span>
+  </header>
+  <div class="wrap">
+    <nav id="nav"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<div id="editor" onclick="if(event.target===this)closeEditor()">
+  <div class="box">
+    <h2 id="edTitle">新建广告位</h2>
+    <div id="edBody"></div>
+    <div style="margin-top:18px">
+      <button class="btn" id="edSave" onclick="saveEditor()">保存</button>
+      <button class="btn ghost" onclick="closeEditor()">取消</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let token = localStorage.getItem('jx_ads_token') || '';
+let account = null;
+let meta = null;
+let overview = null;
+let placements = [];
+let transactions = [];
+let section = 'overview';
+let authMode = 'login';
+let editingIndex = -1;
+
+const $ = s => document.querySelector(s);
+const SECTIONS = [
+  ['overview', '概览'],
+  ['placements', '广告位'],
+  ['earnings', '收益结算'],
+  ['settings', '账户设置']
+];
+const STATUS_LABEL = {pending:'待审核', active:'已启用', paused:'已暂停', rejected:'已驳回'};
+const ACCOUNT_STATUS_LABEL = {active:'正常', pending:'待审核', disabled:'已停用', suspended:'已停用', rejected:'已驳回'};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let toastTimer = null;
+function toast(m){
+  const t = $('#toast');
+  t.textContent = m;
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.style.display = 'none'; }, 2600);
+}
+function money(n){
+  return '¥' + Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function num(n){
+  return Number(n||0).toLocaleString('zh-CN');
+}
+function fmtDate(v){
+  if(v==null || v==='') return '-';
+  if(typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0,10);
+  const d = new Date(v);
+  if(isNaN(d)) return String(v);
+  const p = x => String(x).padStart(2,'0');
+  return d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate());
+}
+function fmtTime(v){
+  if(v==null || v==='') return '-';
+  const d = new Date(v);
+  if(isNaN(d)) return String(v);
+  return d.toLocaleString('zh-CN',{hour12:false});
+}
+function statusBadge(status){
+  const label = STATUS_LABEL[status] || status || '-';
+  const cls = STATUS_LABEL[status] && status !== 'active' ? ' ' + status : '';
+  return '<span class="badge' + cls + '">' + esc(label) + '</span>';
+}
+
+async function api(path, opt){
+  opt = opt || {};
+  const headers = {'Content-Type':'application/json'};
+  if(token) headers.Authorization = 'Bearer ' + token;
+  let r;
+  try{
+    r = await fetch(path, {method: opt.method || 'GET', headers, body: opt.body ? JSON.stringify(opt.body) : undefined});
+  }catch(e){
+    throw new Error('网络请求失败，请稍后重试');
+  }
+  const j = await r.json().catch(()=>null);
+  if(!r.ok || !j || j.ok === false){
+    if(r.status === 401 && path.indexOf('/api/ads/login') !== 0 && path.indexOf('/api/ads/register') !== 0){
+      token = '';
+      localStorage.removeItem('jx_ads_token');
+      showLogin();
+      throw new Error('登录已过期，请重新登录');
+    }
+    throw new Error((j && j.error) || ('请求失败（HTTP ' + r.status + '）'));
+  }
+  return j.data;
+}
+
+/* ---------- 登录 / 注册 ---------- */
+function setAuthMode(mode){
+  authMode = mode;
+  $('#tabLogin').classList.toggle('active', mode === 'login');
+  $('#tabRegister').classList.toggle('active', mode === 'register');
+  $('#registerFields').style.display = mode === 'register' ? 'block' : 'none';
+  $('#authBtn').textContent = mode === 'register' ? '注册并进入后台' : '登录';
+  $('#authPassword').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+}
+function showLogin(){
+  $('#app').style.display = 'none';
+  $('#login').style.display = 'block';
+  closeEditor();
+}
+async function doAuth(ev){
+  ev.preventDefault();
+  const email = $('#authEmail').value.trim();
+  const password = $('#authPassword').value;
+  if(!email || email.indexOf('@') < 0){ toast('请输入正确的邮箱'); return false; }
+  if(!password){ toast('请输入密码'); return false; }
+  const btn = $('#authBtn');
+  btn.disabled = true;
+  try{
+    let data;
+    if(authMode === 'register'){
+      const company = $('#authCompany').value.trim();
+      if(!company){ toast('请输入主体名称（公司/个人）'); btn.disabled = false; return false; }
+      data = await api('/api/ads/register', {method:'POST', body:{
+        email, password, company,
+        contact: $('#authContact').value.trim(),
+        phone: $('#authPhone').value.trim(),
+        role: 'publisher'
+      }});
+    }else{
+      data = await api('/api/ads/login', {method:'POST', body:{email, password}});
+    }
+    token = data.token;
+    localStorage.setItem('jx_ads_token', token);
+    account = data.account;
+    toast(authMode === 'register' ? '注册成功，欢迎使用简信广告' : '登录成功');
+    enterApp();
+  }catch(e){
+    toast(e.message);
+  }finally{
+    btn.disabled = false;
+  }
+  return false;
+}
+function logout(){
+  token = '';
+  account = null;
+  overview = null;
+  placements = [];
+  transactions = [];
+  localStorage.removeItem('jx_ads_token');
+  showLogin();
+  toast('已退出登录');
+}
+function enterApp(){
+  $('#login').style.display = 'none';
+  $('#app').style.display = 'block';
+  renderHeader();
+  renderNav();
+  go('overview');
+}
+function renderHeader(){
+  $('#who').textContent = account ? (account.company || account.email || '') : '';
+}
+function renderNav(){
+  $('#nav').innerHTML = SECTIONS.map(s =>
+    '<button class="' + (section === s[0] ? 'active' : '') + '" onclick="go(\'' + s[0] + '\')">' + s[1] + '</button>'
+  ).join('');
+}
+
+/* ---------- 区块加载 ---------- */
+async function go(sec){
+  section = sec;
+  renderNav();
+  $('#main').innerHTML = '<div class="card muted">加载中…</div>';
+  try{
+    if(sec === 'overview'){
+      const r = await Promise.all([api('/api/ads/publisher/overview'), api('/api/ads/placements')]);
+      overview = r[0]; placements = r[1] || [];
+      if(overview && overview.account){ account = overview.account; renderHeader(); }
+      renderOverview();
+    }else if(sec === 'placements'){
+      placements = await api('/api/ads/placements') || [];
+      renderPlacements();
+    }else if(sec === 'earnings'){
+      const r = await Promise.all([api('/api/ads/publisher/overview'), api('/api/ads/placements'), api('/api/ads/transactions')]);
+      overview = r[0]; placements = r[1] || []; transactions = r[2] || [];
+      if(overview && overview.account){ account = overview.account; renderHeader(); }
+      renderEarnings();
+    }else if(sec === 'settings'){
+      account = await api('/api/ads/me');
+      renderHeader();
+      renderSettings();
+    }
+  }catch(e){
+    if(!token) return; // 401 已切回登录页
+    toast(e.message);
+    $('#main').innerHTML = '<div class="card"><h2>加载失败</h2><p class="muted">' + esc(e.message) + '</p>' +
+      '<button class="btn" onclick="go(\'' + sec + '\')">重试</button></div>';
+  }
+}
+
+/* ---------- 概览 ---------- */
+function renderOverview(){
+  const a = (overview && overview.account) || account || {};
+  const totals = (overview && overview.totals) || {};
+  const daily = (overview && overview.daily) || [];
+  const pendingCount = (overview && overview.pendingCount) || 0;
+
+  let html = '<h2>概览</h2>';
+  html += '<div class="grid">' +
+    stat(money(a.availableEarnings), '可提现收益') +
+    stat(money(a.earnings), '累计收益') +
+    stat(money(overview ? overview.todayRevenue : 0), '今日收益') +
+    stat(num(totals.impressions), '近14天曝光') +
+    stat(money(totals.revenue), '近14天收益') +
+    stat(money(totals.ecpm), 'eCPM（近14天）') +
+  '</div>';
+
+  if(pendingCount > 0){
+    html += '<div class="notice">有 ' + num(pendingCount) + ' 个广告位待平台审核，通过后开始产生收益。</div>';
+  }
+
+  html += '<div class="card"><h3>近14天每日收益</h3>' + chartHTML(daily) + '</div>';
+
+  html += '<div class="card"><div class="cardhead"><h3 style="margin:0">广告位概览</h3>' +
+    '<button class="btn" onclick="openEditor(-1)">新建广告位</button></div>';
+  if(!placements.length){
+    html += '<div class="empty"><p>还没有广告位，新建一个开始变现吧。</p>' +
+      '<button class="btn" onclick="openEditor(-1)">新建广告位</button></div>';
+  }else{
+    html += '<div class="tblwrap"><table><tr><th>广告位名称</th><th>所属应用</th><th>类型</th><th>状态</th><th>近7天曝光</th><th>近7天收益</th></tr>' +
+      placements.map(p => {
+        const s7 = p.stats7 || {};
+        return '<tr><td>' + esc(p.name) + reviewNoteHTML(p) + '</td><td>' + esc(p.property) + '</td><td>' +
+          esc(p.typeLabel || p.type) + '</td><td>' + statusBadge(p.status) + '</td><td>' + num(s7.impressions) +
+          '</td><td>' + money(s7.revenue) + '</td></tr>';
+      }).join('') + '</table></div>';
+  }
+  html += '</div>';
+
+  html += '<div class="card"><h3>接入说明</h3><div class="steps">' +
+    '<div class="step"><b>1. 新建广告位</b><p>填写广告位名称、所属应用/公众号/小程序名称，选择广告类型与内容类目后提交。</p></div>' +
+    '<div class="step"><b>2. 平台审核</b><p>平台会对广告位进行审核，审核结果会在广告位列表中显示，驳回时会注明原因。</p></div>' +
+    '<div class="step"><b>3. 自动填充与结算</b><p>审核通过后自动填充广告并按曝光分成结算，分成比例 70%，收益可在「收益结算」中提现。</p></div>' +
+  '</div></div>';
+
+  $('#main').innerHTML = html;
+}
+function stat(value, label){
+  return '<div class="stat"><b>' + esc(value) + '</b><span>' + esc(label) + '</span></div>';
+}
+function reviewNoteHTML(p){
+  if(p.status === 'rejected' && p.reviewNote){
+    return '<div class="review-note">驳回原因：' + esc(p.reviewNote) + '</div>';
+  }
+  return '';
+}
+function chartHTML(daily){
+  if(!daily.length) return '<p class="muted">暂无数据</p>';
+  const max = Math.max.apply(null, daily.map(d => Number(d.revenue) || 0));
+  const todayStr = fmtDate(new Date());
+  let todayIdx = daily.findIndex(d => fmtDate(d.date) === todayStr);
+  if(todayIdx < 0) todayIdx = daily.length - 1;
+  const cols = daily.map((d, i) => {
+    const rev = Number(d.revenue) || 0;
+    const h = max > 0 ? Math.max(2, Math.round(rev / max * 140)) : 2;
+    const cls = 'vbar' + (i === todayIdx ? ' today' : '') + (rev <= 0 ? ' zero' : '');
+    const title = fmtDate(d.date) + ' 收益 ' + money(rev) + ' · 曝光 ' + num(d.impressions) + ' · 点击 ' + num(d.clicks);
+    const label = (i % 2 === 0 || i === daily.length - 1) ? fmtDate(d.date).slice(5) : '';
+    return '<div class="col"><div class="' + cls + '" style="height:' + h + 'px" title="' + esc(title) + '"></div>' +
+      '<div class="dlabel">' + esc(label) + '</div></div>';
+  }).join('');
+  return '<div class="chart">' + cols + '</div>' +
+    '<p class="muted" style="margin:8px 0 0">深绿色为今日；将鼠标悬停在柱子上可查看当日收益、曝光与点击。</p>';
+}
+
+/* ---------- 广告位 ---------- */
+function renderPlacements(){
+  let html = '<div class="card"><div class="cardhead"><h2>广告位</h2>' +
+    '<button class="btn" onclick="openEditor(-1)">新建广告位</button></div>';
+  if(!placements.length){
+    html += '<div class="empty"><p>还没有广告位，新建一个开始变现吧。</p>' +
+      '<button class="btn" onclick="openEditor(-1)">新建广告位</button></div>';
+  }else{
+    html += '<div class="tblwrap"><table><tr><th>名称</th><th>所属应用</th><th>类型</th><th>类目</th><th>状态</th>' +
+      '<th>近7天曝光</th><th>近7天点击</th><th>近7天收益</th><th>近30天收益</th><th>操作</th></tr>' +
+      placements.map((p, i) => {
+        const s7 = p.stats7 || {}, s30 = p.stats30 || {};
+        let actions = '<button class="btn ghost sm" onclick="openEditor(' + i + ')">编辑</button>';
+        if(p.status === 'active'){
+          actions += '<button class="btn ghost sm" onclick="setStatus(' + i + ',\'paused\')">暂停</button>';
+        }else if(p.status === 'paused'){
+          actions += '<button class="btn ghost sm" onclick="setStatus(' + i + ',\'active\')">恢复</button>';
+        }
+        actions += '<button class="btn danger sm" onclick="deletePlacement(' + i + ')">删除</button>';
+        return '<tr><td>' + esc(p.name) + reviewNoteHTML(p) + '</td><td>' + esc(p.property) + '</td><td>' +
+          esc(p.typeLabel || p.type) + '</td><td>' + esc(p.category) + '</td><td>' + statusBadge(p.status) +
+          '</td><td>' + num(s7.impressions) + '</td><td>' + num(s7.clicks) + '</td><td>' + money(s7.revenue) +
+          '</td><td>' + money(s30.revenue) + '</td><td style="white-space:nowrap">' + actions + '</td></tr>';
+      }).join('') + '</table></div>';
+  }
+  html += '</div>';
+  $('#main').innerHTML = html;
+}
+async function setStatus(i, status){
+  const p = placements[i];
+  if(!p) return;
+  try{
+    placements[i] = await api('/api/ads/placements/' + encodeURIComponent(p.id) + '/status',
+      {method:'POST', body:{status}});
+    toast(status === 'paused' ? '广告位已暂停' : '广告位已恢复');
+    renderPlacements();
+  }catch(e){ toast(e.message); }
+}
+async function deletePlacement(i){
+  const p = placements[i];
+  if(!p) return;
+  if(!confirm('确定删除广告位「' + (p.name || '') + '」吗？删除后不可恢复。')) return;
+  try{
+    await api('/api/ads/placements/' + encodeURIComponent(p.id), {method:'DELETE'});
+    placements.splice(i, 1);
+    toast('广告位已删除');
+    renderPlacements();
+  }catch(e){ toast(e.message); }
+}
+
+/* ---------- 广告位编辑器 ---------- */
+async function ensureMeta(){
+  if(!meta) meta = await api('/api/ads/meta');
+  return meta;
+}
+async function openEditor(i){
+  editingIndex = i;
+  let m;
+  try{
+    m = await ensureMeta();
+  }catch(e){
+    toast(e.message);
+    return;
+  }
+  const p = i >= 0 ? placements[i] : null;
+  $('#edTitle').textContent = p ? '编辑广告位' : '新建广告位';
+  const pubTypes = (m && m.pubTypes) || [];
+  const categories = (m && m.pubCategories) || [];
+  let typeOptions = pubTypes.map(t =>
+    '<option value="' + esc(t.key) + '"' + (p && p.type === t.key ? ' selected' : '') + '>' +
+    esc(t.label) + '（参考 eCPM ' + money(t.ecpm) + '）</option>'
+  ).join('');
+  if(p && p.type && !pubTypes.some(t => t.key === p.type)){
+    typeOptions = '<option value="' + esc(p.type) + '" selected>' + esc(p.typeLabel || p.type) + '</option>' + typeOptions;
+  }
+  let catOptions = categories.map(c =>
+    '<option value="' + esc(c) + '"' + (p && p.category === c ? ' selected' : '') + '>' + esc(c) + '</option>'
+  ).join('');
+  if(p && p.category && categories.indexOf(p.category) < 0){
+    catOptions = '<option value="' + esc(p.category) + '" selected>' + esc(p.category) + '</option>' + catOptions;
+  }
+  $('#edBody').innerHTML =
+    '<label>广告位名称 *</label>' +
+    '<input id="edName" type="text" placeholder="如：首页信息流广告" value="' + esc(p ? p.name : '') + '">' +
+    '<label>所属应用/公众号/小程序名称 *</label>' +
+    '<input id="edProperty" type="text" placeholder="如：某某公众号" value="' + esc(p ? p.property : '') + '">' +
+    '<label>广告类型</label>' +
+    '<select id="edType">' + typeOptions + '</select>' +
+    '<label>内容类目</label>' +
+    '<select id="edCategory">' + catOptions + '</select>' +
+    (p ? '' : '<p class="muted">提交后进入平台审核，通过后开始产生收益。</p>');
+  $('#editor').style.display = 'block';
+  $('#edName').focus();
+}
+function closeEditor(){
+  const ed = $('#editor');
+  if(ed) ed.style.display = 'none';
+}
+async function saveEditor(){
+  const name = $('#edName').value.trim();
+  const property = $('#edProperty').value.trim();
+  const type = $('#edType').value;
+  const category = $('#edCategory').value;
+  if(!name){ toast('请输入广告位名称'); $('#edName').focus(); return; }
+  if(!property){ toast('请输入所属应用/公众号/小程序名称'); $('#edProperty').focus(); return; }
+  const btn = $('#edSave');
+  btn.disabled = true;
+  try{
+    if(editingIndex >= 0){
+      const p = placements[editingIndex];
+      await api('/api/ads/placements/' + encodeURIComponent(p.id),
+        {method:'PUT', body:{name, property, type, category}});
+      toast('广告位已保存');
+    }else{
+      await api('/api/ads/placements', {method:'POST', body:{name, property, type, category}});
+      toast('广告位已创建，待平台审核');
+    }
+    closeEditor();
+    go(section);
+  }catch(e){
+    toast(e.message);
+  }finally{
+    btn.disabled = false;
+  }
+}
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeEditor();
+});
+
+/* ---------- 收益结算 ---------- */
+function renderEarnings(){
+  const a = (overview && overview.account) || account || {};
+  let html = '<h2>收益结算</h2>';
+  html += '<div class="grid">' +
+    stat(money(a.earnings), '累计收益') +
+    stat(money(a.availableEarnings), '可提现收益') +
+    stat(money(overview ? overview.todayRevenue : 0), '今日收益') +
+  '</div>';
+
+  html += '<div class="card"><h3>申请提现</h3>' +
+    '<div class="row"><div class="grow"><label style="margin-top:0">提现金额（元）</label>' +
+    '<input id="withdrawAmount" type="number" min="0" step="0.01" placeholder="请输入提现金额"></div>' +
+    '<button class="btn ghost" onclick="fillAllWithdraw()">全部提现</button>' +
+    '<button class="btn" id="withdrawBtn" onclick="doWithdraw()">申请提现</button></div>' +
+    '<p class="muted">当前可提现收益 ' + money(a.availableEarnings) +
+    '。提现即时到账至账户余额记录，实际打款以平台结算周期为准。</p></div>';
+
+  html += '<div class="card"><h3>各广告位收益（近30天）</h3>';
+  if(!placements.length){
+    html += '<div class="empty"><p>还没有广告位。</p><button class="btn" onclick="openEditor(-1)">新建广告位</button></div>';
+  }else{
+    html += '<div class="tblwrap"><table><tr><th>广告位</th><th>类型</th><th>状态</th><th>近30天曝光</th><th>近30天收益</th><th>eCPM</th></tr>' +
+      placements.map(p => {
+        const s30 = p.stats30 || {};
+        return '<tr><td>' + esc(p.name) + reviewNoteHTML(p) + '</td><td>' + esc(p.typeLabel || p.type) +
+          '</td><td>' + statusBadge(p.status) + '</td><td>' + num(s30.impressions) + '</td><td>' +
+          money(s30.revenue) + '</td><td>' + money(s30.ecpm) + '</td></tr>';
+      }).join('') + '</table></div>';
+  }
+  html += '</div>';
+
+  html += '<div class="card"><h3>资金记录</h3>';
+  if(!transactions.length){
+    html += '<p class="muted">暂无资金记录</p>';
+  }else{
+    html += '<div class="tblwrap"><table><tr><th>时间</th><th>类型</th><th>金额</th><th>说明</th></tr>' +
+      transactions.map(t => {
+        const isWithdraw = t.type === 'withdraw';
+        const label = isWithdraw ? '提现' : '充值/体验金';
+        const amount = (isWithdraw ? '-' : '+') + money(t.amount);
+        return '<tr><td>' + esc(fmtTime(t.time)) + '</td><td>' + esc(label) + '</td><td>' +
+          esc(amount) + '</td><td>' + esc(t.note || '-') + '</td></tr>';
+      }).join('') + '</table></div>';
+  }
+  html += '</div>';
+
+  $('#main').innerHTML = html;
+}
+function fillAllWithdraw(){
+  const a = (overview && overview.account) || account || {};
+  const avail = Number(a.availableEarnings) || 0;
+  if(avail <= 0){ toast('暂无可提现收益'); return; }
+  $('#withdrawAmount').value = avail.toFixed(2);
+}
+async function doWithdraw(){
+  const a = (overview && overview.account) || account || {};
+  const avail = Number(a.availableEarnings) || 0;
+  const amount = Math.round(parseFloat($('#withdrawAmount').value) * 100) / 100;
+  if(!amount || amount <= 0){ toast('请输入大于 0 的提现金额'); return; }
+  if(amount > avail + 0.001){ toast('提现金额不能超过可提现收益 ' + money(avail)); return; }
+  if(!confirm('确定申请提现 ' + money(amount) + ' 吗？')) return;
+  const btn = $('#withdrawBtn');
+  btn.disabled = true;
+  try{
+    account = await api('/api/ads/withdraw', {method:'POST', body:{amount}});
+    toast('提现申请已提交，金额 ' + money(amount));
+    go('earnings');
+  }catch(e){
+    toast(e.message);
+    btn.disabled = false;
+  }
+}
+
+/* ---------- 账户设置 ---------- */
+function renderSettings(){
+  const a = account || {};
+  const statusLabel = ACCOUNT_STATUS_LABEL[a.status] || a.status || '-';
+  $('#main').innerHTML =
+    '<div class="card" style="max-width:560px"><h2>账户设置</h2>' +
+    '<label>邮箱（登录账号，不可修改）</label>' +
+    '<input type="email" readonly value="' + esc(a.email || '') + '">' +
+    '<label>主体名称（公司/个人）</label>' +
+    '<input id="setCompany" type="text" value="' + esc(a.company || '') + '">' +
+    '<label>联系人</label>' +
+    '<input id="setContact" type="text" value="' + esc(a.contact || '') + '">' +
+    '<label>手机号</label>' +
+    '<input id="setPhone" type="tel" value="' + esc(a.phone || '') + '">' +
+    '<label>注册时间</label>' +
+    '<input type="text" readonly value="' + esc(fmtDate(a.createdAt)) + '">' +
+    '<label>账户状态</label>' +
+    '<input type="text" readonly value="' + esc(statusLabel) + '">' +
+    '<div style="margin-top:18px"><button class="btn" id="setSave" onclick="saveSettings()">保存</button></div>' +
+    '</div>';
+}
+async function saveSettings(){
+  const company = $('#setCompany').value.trim();
+  if(!company){ toast('主体名称不能为空'); $('#setCompany').focus(); return; }
+  const btn = $('#setSave');
+  btn.disabled = true;
+  try{
+    account = await api('/api/ads/me', {method:'PUT', body:{
+      company,
+      contact: $('#setContact').value.trim(),
+      phone: $('#setPhone').value.trim()
+    }});
+    renderHeader();
+    toast('账户设置已保存');
+    renderSettings();
+  }catch(e){
+    toast(e.message);
+  }finally{
+    const b = $('#setSave');
+    if(b) b.disabled = false;
+  }
+}
+
+/* ---------- 启动 ---------- */
+(async function init(){
+  if(!token){ showLogin(); return; }
+  try{
+    account = await api('/api/ads/me');
+    enterApp();
+  }catch(e){
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>
