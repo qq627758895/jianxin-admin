@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>简信广告 SDK 演示</title>
+<style>
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f6f5;color:#222}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:24px;margin:0 0 6px}
+  .sub{color:#888;font-size:14px;line-height:1.7}
+  .card{background:#fff;border-radius:12px;padding:20px;margin:16px 0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+  .card h2{font-size:17px;margin:0 0 6px}
+  .card p{color:#888;font-size:13px;line-height:1.65;margin:0 0 14px}
+  .btn{background:#07c160;color:#fff;border:0;border-radius:7px;padding:9px 22px;font-size:14px;cursor:pointer;font-family:inherit}
+  .btn:active{background:#06a854}
+  input[type=text]{border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:14px;width:220px;font-family:inherit}
+  #log{background:#171b19;color:#a5e77a;border-radius:10px;padding:16px;font-size:13px;line-height:1.8;height:180px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+  code{background:#f0f0f0;padding:1px 6px;border-radius:4px;font-size:13px}
+  a{color:#07a854}
+  .slot{min-height:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>简信广告 SDK 演示</h1>
+  <p class="sub">本页实时调用 <code>/sdk/jianxin-ads.js</code> 加载广告。默认使用联调测试位 <code>test</code>；填入你在
+  <a href="/ads/publisher" target="_blank">流量主后台</a> 创建并审核通过的广告位 ID，可测试真实广告位（形式须与广告位类型一致）。
+  接入方法见 <a href="/sdk/docs">SDK 文档</a>。</p>
+
+  <div class="card">
+    <h2>广告位 ID</h2>
+    <p>测试位 test 支持全部形式；真实广告位按其类型加载对应形式。</p>
+    <input type="text" id="placementId" value="test">
+  </div>
+
+  <div class="card">
+    <h2>横幅广告 Banner</h2>
+    <p>固定在页面中的条幅广告，可关闭。</p>
+    <button class="btn" id="btnBanner">加载横幅</button>
+    <div class="slot" id="bannerSlot" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card">
+    <h2>原生广告 Native</h2>
+    <p>融入信息流的卡片广告（SDK 渲染）；也可自渲染，见文档 loadNativeAd。</p>
+    <button class="btn" id="btnNative">加载原生</button>
+    <div class="slot" id="nativeSlot" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card">
+    <h2>插屏广告 Interstitial</h2>
+    <p>全屏弹窗广告，适合页面切换、关卡结束等时机。</p>
+    <button class="btn" id="btnInterstitial">加载并展示插屏</button>
+  </div>
+
+  <div class="card">
+    <h2>激励视频 Rewarded</h2>
+    <p>用户完整观看后发放奖励（金币、复活、解锁内容等），提前关闭不发奖。</p>
+    <button class="btn" id="btnRewarded">加载并展示激励视频</button>
+  </div>
+
+  <div class="card">
+    <h2>开屏广告 Splash</h2>
+    <p>应用启动时全屏展示，可跳过，倒计时结束自动关闭。</p>
+    <button class="btn" id="btnSplash">展示开屏</button>
+  </div>
+
+  <div class="card">
+    <h2>事件日志</h2>
+    <div id="log"></div>
+  </div>
+</div>
+
+<script src="/sdk/jianxin-ads.js"></script>
+<script>
+  JianXinAds.init({ debug: true });
+  var logEl = document.getElementById('log');
+  function log(msg) {
+    var time = new Date().toTimeString().slice(0, 8);
+    logEl.textContent += '[' + time + '] ' + msg + '\n';
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function pid() { return document.getElementById('placementId').value.trim() || 'test'; }
+  function callbacks(name) {
+    return {
+      onLoad: function () { log(name + ' 加载成功'); },
+      onError: function (err) { log(name + ' 加载失败：' + err.code + ' ' + err.message); },
+      onImpression: function () { log(name + ' 曝光'); },
+      onClick: function () { log(name + ' 点击'); },
+      onClose: function (info) { log(name + ' 关闭' + (info && info.completed != null ? '（完成=' + info.completed + '）' : '')); },
+    };
+  }
+  log('SDK 版本 ' + JianXinAds.version + ' 已就绪');
+
+  document.getElementById('btnBanner').addEventListener('click', function () {
+    document.getElementById('bannerSlot').innerHTML = '';
+    var cb = callbacks('横幅');
+    JianXinAds.loadBanner(Object.assign({ placementId: pid(), container: '#bannerSlot' }, cb));
+  });
+  document.getElementById('btnNative').addEventListener('click', function () {
+    document.getElementById('nativeSlot').innerHTML = '';
+    var cb = callbacks('原生');
+    JianXinAds.loadNative(Object.assign({ placementId: pid(), container: '#nativeSlot' }, cb));
+  });
+  document.getElementById('btnInterstitial').addEventListener('click', function () {
+    var cb = callbacks('插屏');
+    JianXinAds.loadInterstitial(Object.assign({ placementId: pid() }, cb)).then(function (ad) { ad.show(); });
+  });
+  document.getElementById('btnRewarded').addEventListener('click', function () {
+    var cb = callbacks('激励视频');
+    cb.onReward = function () { log('激励视频 奖励发放（在这里给用户发金币/道具）'); };
+    JianXinAds.loadRewarded(Object.assign({ placementId: pid() }, cb)).then(function (ad) { ad.show(); });
+  });
+  document.getElementById('btnSplash').addEventListener('click', function () {
+    var cb = callbacks('开屏');
+    JianXinAds.loadSplash(Object.assign({ placementId: pid(), duration: 3 }, cb));
+  });
+</script>
+</body>
+</html>

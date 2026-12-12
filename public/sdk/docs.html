@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>简信广告 SDK 接入文档</title>
+<meta name="description" content="简信广告 SDK 接入文档：横幅、插屏、激励视频、原生、开屏五种广告形式，适用于网站、H5、WebView、小程序 web-view 与 uni-app H5 端。">
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;color:#222;background:#fff;line-height:1.75;font-size:15px}
+  a{color:#07c160;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .topbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e8e8e8}
+  .topbar-in{max-width:1240px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;gap:14px}
+  .logo{width:30px;height:30px;border-radius:7px;background:#07c160;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none}
+  .topbar h1{font-size:17px;margin:0;font-weight:600;white-space:nowrap}
+  .ver{font-size:12px;color:#07c160;border:1px solid #07c160;border-radius:3px;padding:0 6px;line-height:18px;white-space:nowrap}
+  .top-links{margin-left:auto;display:flex;gap:18px;font-size:14px;white-space:nowrap}
+  .top-links a{color:#444}
+  .top-links a:hover{color:#07c160;text-decoration:none}
+  .layout{max-width:1240px;margin:0 auto;display:flex;align-items:flex-start}
+  .sidebar{width:232px;flex:none;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:24px 8px 40px 20px;border-right:1px solid #f0f0f0}
+  .sidebar .group{font-size:12px;color:#999;margin:18px 0 6px;padding-left:10px}
+  .sidebar .group:first-child{margin-top:0}
+  .sidebar a{display:block;color:#444;font-size:14px;padding:6px 10px;border-radius:6px;line-height:1.5}
+  .sidebar a:hover{background:#f5f5f5;text-decoration:none;color:#222}
+  .sidebar a.active{background:#e9f9f0;color:#07c160;font-weight:600}
+  .content{flex:1;min-width:0;max-width:880px;padding:28px 36px 80px}
+  .content h2{font-size:24px;margin:44px 0 14px;padding-top:8px;font-weight:700}
+  .content h2:first-child{margin-top:6px}
+  .content h3{font-size:18px;margin:30px 0 10px;font-weight:600}
+  .content p{margin:10px 0}
+  .content ul,.content ol{margin:10px 0;padding-left:24px}
+  .content li{margin:5px 0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:13px;background:#f2f2f2;border-radius:4px;padding:1px 6px;color:#c7254e}
+  .codewrap{position:relative;margin:14px 0}
+  pre{background:#f6f7f8;border:1px solid #ececec;border-radius:8px;padding:16px 18px;overflow-x:auto;margin:0}
+  pre code{background:none;padding:0;color:#24292e;font-size:13.5px;line-height:1.65}
+  .copy-btn{position:absolute;top:8px;right:8px;border:1px solid #ddd;background:#fff;color:#666;font-size:12px;border-radius:5px;padding:3px 10px;cursor:pointer;font-family:inherit}
+  .copy-btn:hover{color:#07c160;border-color:#07c160}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+  th,td{border:1px solid #e8e8e8;padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#fafafa;font-weight:600;white-space:nowrap}
+  td code{white-space:nowrap}
+  .note{background:#f0fbf4;border-left:3px solid #07c160;border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0}
+  .warn{background:#fff8ec;border-left:3px solid #fa9d3b;border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0}
+  .note p,.warn p{margin:4px 0}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+  .card{border:1px solid #ececec;border-radius:10px;padding:16px}
+  .card b{display:block;font-size:16px;margin-bottom:4px}
+  .card span{font-size:13px;color:#777;line-height:1.6;display:block}
+  .faq h3{font-size:16px}
+  .footer{border-top:1px solid #f0f0f0;margin-top:56px;padding-top:20px;font-size:13px;color:#999}
+  @media (max-width:860px){
+    .top-links{display:none}
+    .layout{flex-direction:column}
+    .sidebar{width:100%;height:auto;position:static;border-right:0;border-bottom:1px solid #f0f0f0;padding:14px 16px;display:flex;flex-wrap:wrap;gap:4px}
+    .sidebar .group{width:100%;margin:10px 0 2px;padding-left:4px}
+    .sidebar a{padding:5px 10px;background:#f7f7f7}
+    .content{padding:20px 18px 64px;max-width:100%}
+    table{display:block;overflow-x:auto}
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <span class="logo">简</span>
+    <h1>简信广告 SDK 接入文档</h1>
+    <span class="ver">v1.0.0</span>
+    <nav class="top-links">
+      <a href="/sdk/demo" target="_blank" rel="noopener">演示页</a>
+      <a href="/ads/publisher" target="_blank" rel="noopener">流量主后台</a>
+      <a href="/ads/advertiser" target="_blank" rel="noopener">广告主后台</a>
+      <a href="https://jianim.com/ad/" target="_blank" rel="noopener">官网</a>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="group">快速开始</div>
+    <a href="#overview">概述</a>
+    <a href="#prepare">接入准备</a>
+    <a href="#install">引入 SDK</a>
+    <div class="group">广告形式</div>
+    <a href="#banner">横幅广告</a>
+    <a href="#interstitial">插屏广告</a>
+    <a href="#rewarded">激励视频</a>
+    <a href="#native">原生广告</a>
+    <a href="#splash">开屏广告</a>
+    <div class="group">参考</div>
+    <a href="#callbacks">通用回调</a>
+    <a href="#errors">错误码</a>
+    <a href="#uniapp">uni-app 接入</a>
+    <a href="#settlement">数据与结算</a>
+    <a href="#faq">常见问题</a>
+    <a href="#changelog">更新日志</a>
+  </aside>
+
+  <main class="content">
+    <h2 id="overview">概述</h2>
+    <p>简信广告 SDK 为流量主提供广告变现能力。在页面中引入一行脚本，用广告位 ID 加载广告即可；广告创意由简信广告平台的广告主投放计划实时下发，曝光、点击、关闭、奖励完成等事件由 SDK 自动上报，收益在<a href="/ads/publisher" target="_blank" rel="noopener">流量主后台</a>查看与结算。</p>
+    <p>SDK 支持五种广告形式：</p>
+    <div class="cards">
+      <div class="card"><b>横幅</b><span>页面内嵌条幅，适合列表页、文章页底部等固定位置。</span></div>
+      <div class="card"><b>插屏</b><span>全屏浮层卡片，适合页面切换、关卡结束等自然断点。</span></div>
+      <div class="card"><b>激励视频</b><span>完整观看后发放奖励，适合签到、复活、解锁内容等场景。</span></div>
+      <div class="card"><b>原生</b><span>与内容流融合的卡片，可 SDK 渲染或自渲染。</span></div>
+      <div class="card"><b>开屏</b><span>应用/页面启动时全屏展示，可跳过。</span></div>
+    </div>
+    <p>适用环境：网站、H5 页面、App 内 WebView、小程序 <code>web-view</code> 以及 uni-app 的 H5 端。SDK 无第三方依赖，样式使用 <code>jxad-</code> 前缀隔离，不污染宿主页面。</p>
+    <p>想先看效果，可以打开<a href="/sdk/demo" target="_blank" rel="noopener">演示页</a>，五种形式均可在线体验。</p>
+
+    <h2 id="prepare">接入准备</h2>
+    <ol>
+      <li>注册流量主账户：进入<a href="/ads/publisher" target="_blank" rel="noopener">流量主后台</a>注册并登录（与广告主共用账户体系）。</li>
+      <li>创建广告位：在后台「广告位」中新建广告位，选择广告形式（横幅 / 插屏 / 激励视频 / 原生 / 开屏），填写所属应用与类目后提交。</li>
+      <li>等待平台审核：广告位审核通过（状态为「已启用」）后才可下发广告；待审核或已驳回的广告位请求广告会返回 <code>PLACEMENT_INACTIVE</code> 错误。</li>
+      <li>获取广告位 ID：在广告位列表点击「接入代码」，复制广告位 ID 与对应形式的示例代码到你的页面。</li>
+    </ol>
+    <div class="note">
+      <p><strong>联调阶段</strong>可先使用测试广告位 ID <code>"test"</code>：支持全部五种形式，下发平台推广创意，无需等待审核即可验证接入代码。正式上线前请替换为自己的广告位 ID，测试位的曝光与点击不计入收益。</p>
+    </div>
+
+    <h2 id="install">引入 SDK</h2>
+    <p>在页面中引入 SDK 脚本，建议放在 <code>&lt;/body&gt;</code> 之前：</p>
+    <div class="codewrap"><pre><code>&lt;script src="https://api.jianim.com/sdk/jianxin-ads.js"&gt;&lt;/script&gt;</code></pre></div>
+    <p>引入后全局对象 <code>JianXinAds</code> 可用。可选调用 <code>init</code> 打开调试日志，联调时在浏览器控制台查看请求与事件：</p>
+    <div class="codewrap"><pre><code>&lt;script&gt;
+  // 可选：联调时打开调试日志，上线前请关闭
+  JianXinAds.init({ debug: true });
+&lt;/script&gt;</code></pre></div>
+    <p>SDK 会自动从脚本地址推导接口域名，一般无需配置 <code>apiBase</code>。仅当 SDK 脚本被自有域名镜像托管、且接口仍需请求简信平台时，才需要显式指定：</p>
+    <div class="codewrap"><pre><code>JianXinAds.init({ apiBase: 'https://api.jianim.com' });</code></pre></div>
+    <table>
+      <tr><th>init 参数</th><th>类型</th><th>说明</th></tr>
+      <tr><td><code>debug</code></td><td>boolean</td><td>是否在控制台输出调试日志，默认 <code>false</code>。</td></tr>
+      <tr><td><code>apiBase</code></td><td>string</td><td>接口域名，一般无需配置，SDK 自动推导。</td></tr>
+    </table>
+
+    <h2 id="banner">横幅广告</h2>
+    <p>横幅广告内嵌在页面指定容器中展示，用户可点击关闭。适用于列表页、文章页底部、工具页等固定位置。广告进入可视区域（可见比例达到 50%）时 SDK 自动上报曝光。</p>
+    <div class="codewrap"><pre><code>&lt;div id="ad-banner"&gt;&lt;/div&gt;
+&lt;script src="https://api.jianim.com/sdk/jianxin-ads.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  JianXinAds.loadBanner({
+    placementId: '你的广告位ID',   // 联调可先用 'test'
+    container: '#ad-banner',       // CSS 选择器或 DOM 元素
+    onLoad: function (ad) { console.log('横幅加载成功'); },
+    onError: function (err) { console.warn('加载失败', err.code, err.message); },
+    onImpression: function () { console.log('横幅曝光'); },
+    onClick: function () { console.log('横幅被点击'); },
+    onClose: function () { console.log('横幅被关闭'); }
+  }).then(function (ad) {
+    // 需要主动移除时调用 ad.destroy()
+    // ad.destroy();
+  }).catch(function (err) {
+    // 与 onError 相同，错误码见「错误码」一节
+  });
+&lt;/script&gt;</code></pre></div>
+    <table>
+      <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+      <tr><td><code>placementId</code></td><td>string</td><td>是</td><td>广告位 ID，在流量主后台「接入代码」中获取；联调可用 <code>"test"</code>。</td></tr>
+      <tr><td><code>container</code></td><td>string | Element</td><td>是</td><td>广告容器，CSS 选择器或 DOM 元素。SDK 会在容器内追加广告节点。</td></tr>
+      <tr><td><code>onLoad / onError / onImpression / onClick / onClose</code></td><td>function</td><td>否</td><td>事件回调，见<a href="#callbacks">通用回调</a>。</td></tr>
+    </table>
+    <p>返回值：<code>Promise&lt;ad&gt;</code>。广告对象 <code>ad</code> 提供 <code>ad.destroy()</code> 方法，调用后移除广告节点并停止监听；页面切换或组件销毁时应调用，避免残留。</p>
+
+    <h2 id="interstitial">插屏广告</h2>
+    <p>插屏广告以全屏浮层卡片形式展示，用户点击关闭按钮后消失。适用于页面切换、任务完成、关卡结束等自然断点，不建议在用户操作进行中途弹出。</p>
+    <p>插屏采用「先加载、后展示」两段式：<code>loadInterstitial</code> 预加载广告，合适的时机再调用 <code>ad.show()</code>。建议提前预加载，避免展示时机等待网络请求。</p>
+    <div class="codewrap"><pre><code>&lt;script src="https://api.jianim.com/sdk/jianxin-ads.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  var interstitialAd = null;
+
+  // 提前预加载（例如页面打开时）
+  function preloadInterstitial() {
+    JianXinAds.loadInterstitial({
+      placementId: '你的广告位ID',
+      onLoad: function (ad) { interstitialAd = ad; },
+      onError: function (err) { console.warn('插屏加载失败', err.code, err.message); },
+      onClose: function () {
+        interstitialAd = null;
+        preloadInterstitial(); // 关闭后预加载下一条
+      }
+    });
+  }
+  preloadInterstitial();
+
+  // 在合适的时机展示（例如关卡结束、页面切换时）
+  function showInterstitial() {
+    if (interstitialAd) interstitialAd.show();
+  }
+&lt;/script&gt;</code></pre></div>
+    <table>
+      <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+      <tr><td><code>placementId</code></td><td>string</td><td>是</td><td>广告位 ID（插屏形式）。</td></tr>
+      <tr><td><code>onLoad / onError / onImpression / onClick / onClose</code></td><td>function</td><td>否</td><td>事件回调，见<a href="#callbacks">通用回调</a>。<code>onImpression</code> 在 <code>show()</code> 展示时触发。</td></tr>
+    </table>
+    <p>返回值：<code>Promise&lt;ad&gt;</code>，调用 <code>ad.show()</code> 展示。每条广告只能展示一次，关闭后如需再次展示请重新加载。</p>
+
+    <h2 id="rewarded">激励视频</h2>
+    <p>激励视频以全屏形式播放广告内容，用户完整观看后获得奖励（积分、金币、复活机会、解锁内容等，由接入方定义）。适用于签到翻倍、游戏复活、免费解锁等用户主动触发的场景。</p>
+    <div class="codewrap"><pre><code>&lt;script src="https://api.jianim.com/sdk/jianxin-ads.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  var rewardedAd = null;
+
+  function preloadRewarded() {
+    JianXinAds.loadRewarded({
+      placementId: '你的广告位ID',
+      onLoad: function (ad) { rewardedAd = ad; },
+      onError: function (err) { console.warn('激励视频加载失败', err.code, err.message); },
+      onReward: function () {
+        // 完整观看，发放奖励（务必以此回调为准）
+        grantReward();
+      },
+      onClose: function (info) {
+        // info.completed 为 true 表示已完整观看，false 表示提前关闭
+        if (!info.completed) console.log('用户提前关闭，不发奖');
+        rewardedAd = null;
+        preloadRewarded(); // 预加载下一条
+      }
+    });
+  }
+  preloadRewarded();
+
+  // 用户点击「看广告得奖励」时展示
+  document.getElementById('btn-reward').addEventListener('click', function () {
+    if (rewardedAd) rewardedAd.show();
+    else alert('广告加载中，请稍后再试');
+  });
+
+  function grantReward() {
+    // 在这里发放奖励，如增加积分、解锁内容
+    console.log('发放奖励');
+  }
+&lt;/script&gt;</code></pre></div>
+    <table>
+      <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+      <tr><td><code>placementId</code></td><td>string</td><td>是</td><td>广告位 ID（激励视频形式）。</td></tr>
+      <tr><td><code>onReward</code></td><td>function</td><td>建议</td><td>用户完整观看后触发，奖励发放的唯一依据。</td></tr>
+      <tr><td><code>onClose(info)</code></td><td>function</td><td>否</td><td>广告关闭时触发，<code>info.completed</code> 表示是否完整观看。</td></tr>
+      <tr><td><code>onLoad / onError / onImpression / onClick</code></td><td>function</td><td>否</td><td>事件回调，见<a href="#callbacks">通用回调</a>。</td></tr>
+    </table>
+    <div class="warn">
+      <p><strong>奖励务必以 <code>onReward</code> 为准。</strong>用户提前关闭时只触发 <code>onClose({ completed: false })</code>，不要发奖；也不要在点击展示按钮时预先发奖。</p>
+    </div>
+    <p>返回值：<code>Promise&lt;ad&gt;</code>，调用 <code>ad.show()</code> 展示。建议页面打开时预加载，用户点击时立即展示。</p>
+
+    <h2 id="native">原生广告</h2>
+    <p>原生广告以与内容流融合的卡片形式展示（图片 + 标题 + 描述 + 行动按钮），适用于信息流、列表页、推荐位。提供两种接入方式：SDK 渲染（省事）与自渲染（样式完全自定义）。</p>
+
+    <h3>方式一：SDK 渲染 loadNative</h3>
+    <p>SDK 在容器内渲染标准卡片，曝光自动上报（可见比例达到 50% 时），点击自动跳转落地页。</p>
+    <div class="codewrap"><pre><code>&lt;div id="ad-native"&gt;&lt;/div&gt;
+&lt;script src="https://api.jianim.com/sdk/jianxin-ads.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  JianXinAds.loadNative({
+    placementId: '你的广告位ID',
+    container: '#ad-native',
+    onLoad: function (ad) { console.log('原生广告加载成功'); },
+    onError: function (err) { console.warn('加载失败', err.code, err.message); },
+    onImpression: function () { console.log('原生广告曝光'); },
+    onClick: function () { console.log('原生广告被点击'); },
+    onClose: function () { console.log('原生广告被关闭'); }
+  });
+&lt;/script&gt;</code></pre></div>
+
+    <h3>方式二：自渲染 loadNativeAd</h3>
+    <p><code>loadNativeAd</code> 只返回广告数据，UI 由接入方按自己的信息流样式绘制。<strong>曝光与点击必须主动上报</strong>，否则不计入数据与收益。</p>
+    <div class="codewrap"><pre><code>&lt;div id="feed"&gt;&lt;!-- 信息流容器 --&gt;&lt;/div&gt;
+&lt;script src="https://api.jianim.com/sdk/jianxin-ads.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  JianXinAds.loadNativeAd({
+    placementId: '你的广告位ID',
+    onError: function (err) { console.warn('加载失败', err.code, err.message); }
+  }).then(function (ad) {
+    // ad: { title, desc, imageUrl, landingUrl,
+    //       reportImpression(), reportClick(), open(), bindClick(el) }
+    var el = document.createElement('div');
+    el.className = 'my-feed-card';
+    el.innerHTML =
+      '&lt;img src="' + ad.imageUrl + '" alt=""&gt;' +
+      '&lt;div class="t"&gt;' + ad.title + '&lt;/div&gt;' +
+      '&lt;div class="d"&gt;' + (ad.desc || '') + '&lt;/div&gt;' +
+      '&lt;span class="ad-tag"&gt;广告&lt;/span&gt;';
+    document.getElementById('feed').appendChild(el);
+
+    // 1) 广告卡片进入可视区域时上报曝光（只报一次）
+    ad.reportImpression();
+
+    // 2) 绑定点击：自动上报点击并打开落地页
+    ad.bindClick(el);
+    // 也可以手动处理：el.onclick = function () { ad.open(); };
+  });
+&lt;/script&gt;</code></pre></div>
+    <table>
+      <tr><th>自渲染返回字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td><code>title</code></td><td>string</td><td>广告标题。</td></tr>
+      <tr><td><code>desc</code></td><td>string</td><td>广告描述，可能为空。</td></tr>
+      <tr><td><code>imageUrl</code></td><td>string</td><td>广告图片地址，可能为空。</td></tr>
+      <tr><td><code>landingUrl</code></td><td>string</td><td>点击落地页地址。</td></tr>
+      <tr><td><code>reportImpression()</code></td><td>function</td><td>上报曝光，卡片可见时调用，只需调用一次（重复调用自动忽略）。</td></tr>
+      <tr><td><code>reportClick()</code></td><td>function</td><td>上报点击。仅在不使用 <code>open()</code>/<code>bindClick()</code> 时手动调用，避免重复上报。</td></tr>
+      <tr><td><code>open()</code></td><td>function</td><td>上报点击并打开落地页。</td></tr>
+      <tr><td><code>bindClick(el)</code></td><td>function</td><td>给元素绑定点击，自动上报并打开落地页。</td></tr>
+    </table>
+    <div class="warn">
+      <p>自渲染广告请保留「广告」标识，并确保曝光在卡片真实可见后上报；未上报曝光/点击的广告不计入收益，虚假上报会被平台识别扣减（见<a href="#settlement">数据与结算</a>）。</p>
+    </div>
+
+    <h2 id="splash">开屏广告</h2>
+    <p>开屏广告在应用或页面启动时全屏展示，带跳过按钮，倒计时结束后自动关闭。适用于 App 启动页、H5 首页首屏。调用 <code>loadSplash</code> 后广告加载完成即立即展示，无需再调用 <code>show()</code>。</p>
+    <div class="codewrap"><pre><code>&lt;script src="https://api.jianim.com/sdk/jianxin-ads.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  JianXinAds.loadSplash({
+    placementId: '你的广告位ID',
+    duration: 3, // 展示秒数，默认 3
+    onLoad: function (ad) { console.log('开屏广告展示'); },
+    onError: function (err) {
+      console.warn('开屏加载失败', err.code, err.message);
+      enterApp(); // 加载失败直接进入应用，不要阻塞用户
+    },
+    onClick: function () { console.log('开屏被点击'); },
+    onClose: function () {
+      console.log('开屏关闭');
+      enterApp();
+    }
+  });
+
+  function enterApp() {
+    // 进入应用主界面
+  }
+&lt;/script&gt;</code></pre></div>
+    <table>
+      <tr><th>参数</th><th>类型</th><th>必填</th><th>说明</th></tr>
+      <tr><td><code>placementId</code></td><td>string</td><td>是</td><td>广告位 ID（开屏形式）。</td></tr>
+      <tr><td><code>duration</code></td><td>number</td><td>否</td><td>展示秒数，默认 3。用户可随时点击「跳过」关闭。</td></tr>
+      <tr><td><code>onLoad / onError / onImpression / onClick / onClose</code></td><td>function</td><td>否</td><td>事件回调，见<a href="#callbacks">通用回调</a>。</td></tr>
+    </table>
+    <p>注意：开屏加载失败（<code>onError</code>）时请直接进入应用主界面，不要让用户停留在空白启动页。</p>
+
+    <h2 id="callbacks">通用回调</h2>
+    <p>五种形式的加载方法均支持以下回调（激励视频另有 <code>onReward</code>）。同时每个方法返回 <code>Promise</code>：成功时 resolve 广告对象，失败时 reject 错误对象，并同步触发 <code>onError</code>。使用回调或 Promise 均可，建议至少处理失败情况，避免页面留白。</p>
+    <table>
+      <tr><th>回调</th><th>参数</th><th>触发时机</th></tr>
+      <tr><td><code>onLoad</code></td><td><code>ad</code> 广告对象</td><td>广告加载成功。横幅/原生/开屏此时已展示；插屏/激励视频需再调用 <code>ad.show()</code>。</td></tr>
+      <tr><td><code>onError</code></td><td><code>{ code, message }</code></td><td>加载失败，错误码见下节。Promise 同时 reject。</td></tr>
+      <tr><td><code>onImpression</code></td><td>无</td><td>广告曝光。横幅/原生在可见比例达到 50% 时触发；插屏/激励视频/开屏在展示时触发；自渲染原生在调用 <code>reportImpression()</code> 时触发。</td></tr>
+      <tr><td><code>onClick</code></td><td>无</td><td>用户点击广告（SDK 随即打开落地页）。</td></tr>
+      <tr><td><code>onClose</code></td><td>激励视频为 <code>{ completed }</code>，其余无</td><td>广告被关闭（用户点关闭/跳过，或开屏倒计时结束）。</td></tr>
+      <tr><td><code>onReward</code></td><td>无</td><td>仅激励视频：用户完整观看后触发。</td></tr>
+    </table>
+    <p>广告对象 <code>ad</code> 的方法：</p>
+    <table>
+      <tr><th>方法</th><th>适用形式</th><th>说明</th></tr>
+      <tr><td><code>ad.show()</code></td><td>插屏、激励视频</td><td>展示已预加载的广告。每条广告只能展示一次。</td></tr>
+      <tr><td><code>ad.destroy()</code></td><td>全部</td><td>移除广告节点、停止计时与监听。页面切换/组件销毁时调用。</td></tr>
+    </table>
+
+    <h2 id="errors">错误码</h2>
+    <p>加载失败时 <code>onError</code> 与 Promise reject 返回相同的错误对象 <code>{ code, message }</code>：</p>
+    <table>
+      <tr><th>错误码 code</th><th>含义</th><th>处理建议</th></tr>
+      <tr><td><code>PLACEMENT_NOT_FOUND</code></td><td>广告位不存在（ID 错误或未传 <code>placementId</code>）。</td><td>核对广告位 ID 是否从后台「接入代码」正确复制。</td></tr>
+      <tr><td><code>PLACEMENT_INACTIVE</code></td><td>广告位未启用（待审核、已驳回或已停用）。</td><td>在流量主后台查看广告位状态，等待审核通过或按驳回原因修改。</td></tr>
+      <tr><td><code>FORMAT_MISMATCH</code></td><td>调用形式与广告位类型不一致（如用横幅方法加载插屏广告位）。</td><td>确认广告位形式与调用的方法对应；测试位 <code>"test"</code> 支持全部形式。</td></tr>
+      <tr><td><code>NO_FILL</code></td><td>暂无广告填充（当前没有可下发的广告计划）。</td><td>属正常情况，隐藏广告区域即可；可稍后重试，不要高频轮询请求。</td></tr>
+      <tr><td><code>NETWORK</code></td><td>网络请求失败。</td><td>检查网络与脚本域名可达性；可做有限次数重试。</td></tr>
+      <tr><td><code>CONTAINER_NOT_FOUND</code></td><td>横幅/原生广告的 <code>container</code> 容器不存在。</td><td>确认容器元素已存在于 DOM 且选择器正确，再调用加载方法。</td></tr>
+    </table>
+
+    <h2 id="uniapp">uni-app 接入</h2>
+    <h3>H5 端</h3>
+    <p>uni-app 编译到 H5 时，在项目根目录 <code>index.html</code> 中引入 SDK 脚本，页面内即可通过 <code>window.JianXinAds</code> 调用：</p>
+    <div class="codewrap"><pre><code>&lt;!-- index.html --&gt;
+&lt;script src="https://api.jianim.com/sdk/jianxin-ads.js"&gt;&lt;/script&gt;</code></pre></div>
+    <p>下面是一个横幅广告的 Vue 组件封装示例（Vue 2 写法；Vue 3 将 <code>beforeDestroy</code> 改为 <code>beforeUnmount</code>）：</p>
+    <div class="codewrap"><pre><code>&lt;!-- components/jx-banner.vue --&gt;
+&lt;template&gt;
+  &lt;view ref="box" class="jx-banner"&gt;&lt;/view&gt;
+&lt;/template&gt;
+
+&lt;script&gt;
+export default {
+  props: {
+    placementId: { type: String, required: true }
+  },
+  data() {
+    return { ad: null };
+  },
+  mounted() {
+    // #ifdef H5
+    if (window.JianXinAds) {
+      window.JianXinAds.loadBanner({
+        placementId: this.placementId,
+        container: this.$refs.box.$el || this.$refs.box,
+        onError: (err) =&gt; console.warn('横幅加载失败', err.code, err.message)
+      }).then((ad) =&gt; { this.ad = ad; }).catch(() =&gt; {});
+    }
+    // #endif
+  },
+  beforeDestroy() {
+    if (this.ad) this.ad.destroy();
+  }
+};
+&lt;/script&gt;
+
+&lt;style scoped&gt;
+.jx-banner { width: 100%; min-height: 60px; }
+&lt;/style&gt;</code></pre></div>
+    <p>使用：</p>
+    <div class="codewrap"><pre><code>&lt;jx-banner placement-id="你的广告位ID" /&gt;</code></pre></div>
+    <h3>App 端</h3>
+    <p>uni-app App 端（App-Plus）没有浏览器 DOM，当前可通过以下方式接入：</p>
+    <ul>
+      <li><strong>web-view 托管广告页</strong>：将一个引入了 SDK 的 H5 页面部署到你的服务器，在 App 内用 <code>&lt;web-view&gt;</code> 加载该页面展示广告；激励视频的奖励结果可通过页面与 App 的消息通信回传。</li>
+      <li><strong>renderjs</strong>：在页面中使用 renderjs 在视图层引入 SDK 并操作 DOM，逻辑层通过 <code>this.$ownerInstance.callMethod</code> 接收奖励、关闭等事件。</li>
+    </ul>
+    <div class="note">
+      <p>uni-app 原生 App 插件版（uts/原生插件）正在规划中，发布后会在本文档与流量主后台同步更新。在此之前，App 端请使用上述 web-view 或 renderjs 方案。</p>
+    </div>
+    <p>小程序端同理：小程序 <code>web-view</code> 加载托管广告页即可，注意将广告页域名加入小程序业务域名白名单。</p>
+
+    <h2 id="settlement">数据与结算</h2>
+    <ul>
+      <li><strong>实时上报</strong>：曝光、点击、关闭、奖励完成事件由 SDK 在用户设备上实时上报平台，无需接入方额外埋点（自渲染原生需主动调用 <code>reportImpression()</code> / <code>bindClick()</code>，见<a href="#native">原生广告</a>）。</li>
+      <li><strong>数据查看</strong>：在<a href="/ads/publisher" target="_blank" rel="noopener">流量主后台</a>的广告位列表中，可查看每个广告位的 SDK 真实曝光与点击数据。</li>
+      <li><strong>收益结算</strong>：收益按流量主后台公示的分成规则结算，累计收益与提现入口见流量主后台「收益结算」。测试广告位 <code>"test"</code> 的数据不计入收益。</li>
+      <li><strong>无效流量</strong>：刷曝光、刷点击、诱导点击、广告遮挡等作弊流量会被平台风控识别，相关收益将被扣减，严重者广告位或账户会被停用。请勿在同一页面重复堆叠同一广告位、自动刷新广告或诱导用户点击。</li>
+    </ul>
+
+    <h2 id="faq">常见问题</h2>
+    <div class="faq">
+      <h3>广告加载失败怎么办？</h3>
+      <p>先看 <code>onError</code> 返回的错误码（见<a href="#errors">错误码</a>）：核对广告位 ID、广告位是否已审核启用、调用形式是否与广告位类型一致、容器是否存在。<code>NO_FILL</code> 表示暂无广告填充，属正常情况，隐藏广告区域即可。联调时可开启 <code>JianXinAds.init({ debug: true })</code> 查看控制台日志。</p>
+
+      <h3>测试广告位与正式广告位有什么区别？</h3>
+      <p>测试位 ID 为 <code>"test"</code>，支持全部五种形式，下发平台推广创意，用于验证接入代码，不计收益。正式广告位需在流量主后台创建并审核通过，下发广告主的真实投放计划并计入收益。上线前务必将 <code>"test"</code> 替换为正式广告位 ID。</p>
+
+      <h3>一个页面可以放多个广告位吗？</h3>
+      <p>可以。为每个广告位准备独立的容器元素，分别调用加载方法即可；不同形式也可以共存（如页面底部横幅 + 断点插屏）。请注意不要在同一位置重复加载同一广告位，避免无效曝光。</p>
+
+      <h3>广告被关闭后如何重新加载？</h3>
+      <p>在 <code>onClose</code> 回调中再次调用对应的加载方法即可（插屏、激励视频示例中已包含关闭后预加载下一条的写法）。横幅、原生重新加载前，SDK 会向同一容器追加新广告；如需先清空，可对旧广告调用 <code>ad.destroy()</code>。</p>
+
+      <h3>激励视频的奖励应该在什么时候发放？</h3>
+      <p>只在 <code>onReward</code> 回调中发放，它表示用户已完整观看。用户提前关闭时触发 <code>onClose({ completed: false })</code>，不要发奖。详见<a href="#rewarded">激励视频</a>。</p>
+
+      <h3>SDK 体积与性能如何？会影响页面样式吗？</h3>
+      <p>SDK 为单个 JS 文件、无第三方依赖，样式在首次加载广告时注入一次，类名统一使用 <code>jxad-</code> 前缀隔离，不污染宿主页面样式。广告请求为异步加载，不阻塞页面渲染；加载失败时不占位报错（横幅/原生容器保持为空），建议给容器预留最小高度避免布局抖动。</p>
+
+      <h3>为什么后台看不到曝光数据？</h3>
+      <p>确认使用的是正式广告位 ID 而非测试位；横幅/原生广告需真实进入可视区域才会上报曝光；自渲染原生必须主动调用 <code>reportImpression()</code>。数据在流量主后台广告位列表查看。</p>
+    </div>
+
+    <h2 id="changelog">更新日志</h2>
+    <h3>v1.0.0</h3>
+    <ul>
+      <li>首版发布：支持横幅、插屏、激励视频、原生（SDK 渲染与自渲染）、开屏五种广告形式。</li>
+      <li>曝光、点击、关闭、奖励完成事件自动追踪上报。</li>
+      <li>提供测试广告位 <code>"test"</code>，支持全部形式联调。</li>
+      <li>提供<a href="/sdk/demo" target="_blank" rel="noopener">在线演示页</a>与本文档。</li>
+    </ul>
+
+    <div class="footer">
+      简信广告 SDK v1.0.0 · <a href="/sdk/demo" target="_blank" rel="noopener">演示页</a> · <a href="/ads/publisher" target="_blank" rel="noopener">流量主后台</a> · <a href="/ads/advertiser" target="_blank" rel="noopener">广告主后台</a> · <a href="https://jianim.com/ad/" target="_blank" rel="noopener">简信官网</a>
+    </div>
+  </main>
+</div>
+
+<script>
+  // 代码块复制按钮
+  document.querySelectorAll('.codewrap').forEach(function (wrap) {
+    var btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = '复制';
+    btn.addEventListener('click', function () {
+      var code = wrap.querySelector('code').innerText;
+      function done() { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = '复制'; }, 1500); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(function () {});
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+    wrap.appendChild(btn);
+  });
+  // 侧栏当前章节高亮
+  var links = Array.prototype.slice.call(document.querySelectorAll('#sidebar a'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function onScroll() {
+    var pos = window.scrollY + 90;
+    var current = 0;
+    sections.forEach(function (s, i) { if (s && s.offsetTop <= pos) current = i; });
+    links.forEach(function (a, i) { a.classList.toggle('active', i === current); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+</body>
+</html>
