@@ -367,7 +367,8 @@ function renderOverview(){
   html += '<div class="card"><h3>接入说明</h3><div class="steps">' +
     '<div class="step"><b>1. 新建广告位</b><p>填写广告位名称、所属应用/公众号/小程序名称，选择广告类型与内容类目后提交。</p></div>' +
     '<div class="step"><b>2. 平台审核</b><p>平台会对广告位进行审核，审核结果会在广告位列表中显示，驳回时会注明原因。</p></div>' +
-    '<div class="step"><b>3. 自动填充与结算</b><p>审核通过后自动填充广告并按曝光分成结算，分成比例 70%，收益可在「收益结算」中提现。</p></div>' +
+    '<div class="step"><b>3. 嵌入 SDK</b><p>审核通过后，在广告位列表点击「接入代码」，把简信广告 SDK 嵌入你的网站/应用即可下发广告。联调可先用测试广告位 test。详见 <a href="/sdk/docs" target="_blank">SDK 文档</a> 与 <a href="/sdk/demo" target="_blank">在线演示</a>。</p></div>' +
+    '<div class="step"><b>4. 结算提现</b><p>按曝光分成结算，分成比例 70%，收益可在「收益结算」中提现。SDK 真实曝光/点击在广告位列表中展示。</p></div>' +
   '</div></div>';
 
   $('#main').innerHTML = html;
@@ -408,20 +409,22 @@ function renderPlacements(){
     html += '<div class="empty"><p>还没有广告位，新建一个开始变现吧。</p>' +
       '<button class="btn" onclick="openEditor(-1)">新建广告位</button></div>';
   }else{
-    html += '<div class="tblwrap"><table><tr><th>名称</th><th>所属应用</th><th>类型</th><th>类目</th><th>状态</th>' +
-      '<th>近7天曝光</th><th>近7天点击</th><th>近7天收益</th><th>近30天收益</th><th>操作</th></tr>' +
+    html += '<div class="tblwrap"><table><tr><th>名称 / 广告位ID</th><th>所属应用</th><th>类型</th><th>类目</th><th>状态</th>' +
+      '<th>近7天曝光</th><th>近7天点击</th><th>SDK曝光/点击</th><th>近7天收益</th><th>近30天收益</th><th>操作</th></tr>' +
       placements.map((p, i) => {
         const s7 = p.stats7 || {}, s30 = p.stats30 || {};
-        let actions = '<button class="btn ghost sm" onclick="openEditor(' + i + ')">编辑</button>';
+        let actions = '<button class="btn ghost sm" onclick="showSdkCode(' + i + ')">接入代码</button>' +
+          '<button class="btn ghost sm" onclick="openEditor(' + i + ')">编辑</button>';
         if(p.status === 'active'){
           actions += '<button class="btn ghost sm" onclick="setStatus(' + i + ',\'paused\')">暂停</button>';
         }else if(p.status === 'paused'){
           actions += '<button class="btn ghost sm" onclick="setStatus(' + i + ',\'active\')">恢复</button>';
         }
         actions += '<button class="btn danger sm" onclick="deletePlacement(' + i + ')">删除</button>';
-        return '<tr><td>' + esc(p.name) + reviewNoteHTML(p) + '</td><td>' + esc(p.property) + '</td><td>' +
+        const sdk = p.sdk || {};
+        return '<tr><td>' + esc(p.name) + '<div class="muted" style="font-size:12px">ID：' + esc(p.id) + '</div>' + reviewNoteHTML(p) + '</td><td>' + esc(p.property) + '</td><td>' +
           esc(p.typeLabel || p.type) + '</td><td>' + esc(p.category) + '</td><td>' + statusBadge(p.status) +
-          '</td><td>' + num(s7.impressions) + '</td><td>' + num(s7.clicks) + '</td><td>' + money(s7.revenue) +
+          '</td><td>' + num(s7.impressions) + '</td><td>' + num(s7.clicks) + '</td><td>' + num(sdk.impressions) + ' / ' + num(sdk.clicks) + '</td><td>' + money(s7.revenue) +
           '</td><td>' + money(s30.revenue) + '</td><td style="white-space:nowrap">' + actions + '</td></tr>';
       }).join('') + '</table></div>';
   }
@@ -448,6 +451,82 @@ async function deletePlacement(i){
     toast('广告位已删除');
     renderPlacements();
   }catch(e){ toast(e.message); }
+}
+
+/* ---------- SDK 接入代码 ---------- */
+function sdkSnippet(p){
+  const head = '<script src="https://api.jianim.com/sdk/jianxin-ads.js"><\/script>\n';
+  const id = "'" + p.id + "'";
+  if(p.type === 'banner'){
+    return head + '<div id="jxad-banner"></div>\n<script>\n' +
+      'JianXinAds.loadBanner({\n  placementId: ' + id + ',\n  container: \'#jxad-banner\',\n' +
+      '  onError: function (err) { console.warn(err.code, err.message); }\n});\n<\/script>';
+  }
+  if(p.type === 'native'){
+    return head + '<div id="jxad-native"></div>\n<script>\n' +
+      'JianXinAds.loadNative({\n  placementId: ' + id + ',\n  container: \'#jxad-native\',\n' +
+      '  onError: function (err) { console.warn(err.code, err.message); }\n});\n<\/script>';
+  }
+  if(p.type === 'interstitial'){
+    return head + '<script>\n' +
+      'JianXinAds.loadInterstitial({\n  placementId: ' + id + ',\n' +
+      '  onError: function (err) { console.warn(err.code, err.message); }\n' +
+      '}).then(function (ad) { ad.show(); });\n<\/script>';
+  }
+  if(p.type === 'rewarded'){
+    return head + '<script>\n' +
+      'JianXinAds.loadRewarded({\n  placementId: ' + id + ',\n' +
+      '  onReward: function () { /* 完整观看，在这里发放奖励 */ },\n' +
+      '  onClose: function (info) { /* info.completed 是否完整观看 */ },\n' +
+      '  onError: function (err) { console.warn(err.code, err.message); }\n' +
+      '}).then(function (ad) { ad.show(); });\n<\/script>';
+  }
+  if(p.type === 'splash'){
+    return head + '<script>\n' +
+      'JianXinAds.loadSplash({\n  placementId: ' + id + ',\n  duration: 3,\n' +
+      '  onClose: function () { /* 进入应用主页 */ },\n' +
+      '  onError: function (err) { console.warn(err.code, err.message); }\n});\n<\/script>';
+  }
+  return head;
+}
+function showSdkCode(i){
+  const p = placements[i];
+  if(!p) return;
+  closeSdkCode();
+  const overlay = document.createElement('div');
+  overlay.id = 'sdkOverlay';
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px';
+  const statusTip = p.status === 'active'
+    ? '广告位已启用，嵌入后即可下发广告。'
+    : '广告位尚未启用（当前状态：' + (p.status === 'pending' ? '待审核' : p.status) + '），审核通过后才能下发；联调可先把 placementId 换成 test。';
+  overlay.innerHTML =
+    '<div style="background:#fff;border-radius:12px;max-width:640px;width:100%;padding:22px;max-height:90vh;overflow:auto">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<h3 style="margin:0">SDK 接入代码</h3>' +
+        '<button class="btn ghost sm" onclick="closeSdkCode()">关闭</button></div>' +
+      '<p class="muted" style="line-height:1.7">广告位：<b>' + esc(p.name) + '</b>（' + esc(p.typeLabel || p.type) + '）· 广告位 ID：<b>' + esc(p.id) + '</b><br>' + statusTip + '</p>' +
+      '<textarea id="sdkCodeText" readonly style="width:100%;height:220px;font-family:Consolas,monospace;font-size:13px;line-height:1.6;border:1px solid #ddd;border-radius:8px;padding:12px;box-sizing:border-box"></textarea>' +
+      '<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">' +
+        '<button class="btn" onclick="copySdkCode()">复制代码</button>' +
+        '<a class="btn ghost" href="/sdk/docs" target="_blank" style="text-decoration:none">SDK 文档</a>' +
+        '<a class="btn ghost" href="/sdk/demo" target="_blank" style="text-decoration:none">在线演示</a>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(overlay);
+  document.getElementById('sdkCodeText').value = sdkSnippet(p);
+  overlay.addEventListener('click', function(e){ if(e.target === overlay) closeSdkCode(); });
+}
+function closeSdkCode(){
+  const el = document.getElementById('sdkOverlay');
+  if(el) el.remove();
+}
+function copySdkCode(){
+  const ta = document.getElementById('sdkCodeText');
+  ta.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){}
+  if(!ok && navigator.clipboard){ navigator.clipboard.writeText(ta.value); ok = true; }
+  toast(ok ? '接入代码已复制' : '复制失败，请手动选择复制');
 }
 
 /* ---------- 广告位编辑器 ---------- */
