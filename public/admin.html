@@ -96,7 +96,7 @@ function enter(){ $('#login').style.display='none'; $('#app').style.display='blo
 
 const SECTIONS = [
   ['dashboard','总览'],['platforms','平台版本'],['releases','更新日志'],['products','生态产品'],
-  ['extras','特色版本'],['pages','内容页面'],['faqs','常见问题'],['ads','广告系统'],['settings','站点设置'],
+  ['extras','特色版本'],['pages','内容页面'],['faqs','常见问题'],['ads','广告系统'],['mp','公众号系统'],['settings','站点设置'],
   ['apikeys','API 密钥'],['logs','调用日志'],['docs','接口文档'],
 ];
 let current = 'dashboard';
@@ -106,7 +106,7 @@ function buildNav(){
 function show(k){
   current = k;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active', b.dataset.k===k));
-  ({dashboard:showDashboard, settings:showSettings, apikeys:showKeys, logs:showLogs, docs:showDocs, ads:showAds}[k] || (()=>showList(k)))();
+  ({dashboard:showDashboard, settings:showSettings, apikeys:showKeys, logs:showLogs, docs:showDocs, ads:showAds, mp:showMp}[k] || (()=>showList(k)))();
 }
 </script>
 <script>
@@ -409,6 +409,93 @@ async function setAccountStatus(id, status){
   if(status==='disabled' && !confirm('停用后该账户将无法登录广告后台，确定停用吗？')) return;
   try{ await api(`/api/admin/ads/accounts/${id}/status`,{method:'POST',body:JSON.stringify({status})});
     toast(status==='disabled'?'账户已停用':'账户已启用'); showAds(); }catch(e){ toast(e.message); }
+}
+
+// ---------- 公众号系统 ----------
+function mpOaBadge(st){
+  const map = {pending:['待审核','pending'],active:['正常',''],rejected:['已驳回','rejected'],disabled:['已停用','rejected']};
+  const m = map[st] || [st,''];
+  return `<span class="badge ${m[1]}">${m[0]}</span>`;
+}
+function mpArtBadge(a){
+  if(a.status==='published' && a.scheduled) return '<span class="badge pending">定时发布</span>';
+  const map = {draft:['草稿','paused'],pending:['待审核','pending'],published:['已发布',''],rejected:['已驳回','rejected'],offline:['已下线','rejected']};
+  const m = map[a.status] || [a.status,''];
+  return `<span class="badge ${m[1]}">${m[0]}</span>`;
+}
+let mpArticleCache = [];
+async function showMp(){
+  const m = $('#main'); m.innerHTML = '<h2>公众号系统</h2><p class="muted">加载中…</p>';
+  try{
+    const [ov, accounts, articles] = await Promise.all([
+      api('/api/admin/mp/overview'), api('/api/admin/mp/accounts'), api('/api/admin/mp/articles')]);
+    mpArticleCache = articles;
+    const cards = [
+      [ov.accounts+'（待审核 '+ov.pendingAccounts+'）','公众号'],[ov.activeAccounts,'正常运营'],
+      [ov.articles+'（待审核 '+ov.pendingArticles+'）','文章'],[ov.publishedArticles,'已发布文章'],
+      [Number(ov.totalFollowers).toLocaleString(),'总粉丝'],[Number(ov.totalReads).toLocaleString(),'总阅读'],
+      [ov.comments,'留言'],[ov.broadcasts,'群发次数'],
+    ].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+    const oaRows = accounts.map(o=>`<tr>
+      <td><b>${esc(o.name)}</b>${o.verified?' <span class="badge">企业认证</span>':''}<br><span class="muted">简信号 ${esc(o.wxid)}</span>${o.reviewNote?`<br><span style="color:#c81e1e;font-size:12px">${esc(o.reviewNote)}</span>`:''}</td>
+      <td>${esc(o.typeLabel)}<br><span class="muted">${esc(o.category)}</span></td>
+      <td>${esc(o.accountCompany||'')}<br><span class="muted">${esc(o.accountEmail||'')}</span></td>
+      <td>${Number(o.followers).toLocaleString()}<br><span class="muted">文章 ${o.publishedCount}/${o.articleCount}</span></td>
+      <td>${mpOaBadge(o.status)}</td>
+      <td>${o.status==='pending'?`<button class="btn sm" onclick="reviewMpAccount(${o.id},true)">通过</button><button class="btn sm danger" onclick="reviewMpAccount(${o.id},false)">驳回</button>`:''}
+          ${o.status==='active'?`<a class="btn sm" href="${o.publicUrl}" target="_blank" style="text-decoration:none">主页</a><button class="btn sm danger" onclick="reviewMpAccount(${o.id},'disable')">停用</button>`:''}
+          ${o.status==='disabled'?`<button class="btn sm" onclick="reviewMpAccount(${o.id},'enable')">恢复</button>`:''}
+          ${o.status==='rejected'?`<button class="btn sm" onclick="reviewMpAccount(${o.id},true)">通过</button>`:''}</td>
+    </tr>`).join('');
+    const artRows = articles.map(a=>`<tr>
+      <td><b>${esc(a.title)}</b>${a.reviewNote?`<br><span style="color:#c81e1e;font-size:12px">${esc(a.reviewNote)}</span>`:''}<br><span class="muted">${esc(a.digest||'')}</span></td>
+      <td>${esc(a.oaName)}<br><span class="muted">${esc(a.accountEmail||'')}</span></td>
+      <td>${mpArtBadge(a)}${a.scheduledAt?`<br><span class="muted">定时 ${esc(String(a.scheduledAt).slice(0,16).replace('T',' '))}</span>`:''}</td>
+      <td>阅读 ${Number(a.reads).toLocaleString()}<br><span class="muted">点赞 ${a.likeCount} · 留言 ${a.commentCount}</span></td>
+      <td><button class="btn sm" onclick="previewMpArticle(${a.id})">预览</button>
+          ${a.status==='pending'?`<button class="btn sm" onclick="reviewMpArticle(${a.id},true)">通过</button><button class="btn sm danger" onclick="reviewMpArticle(${a.id},false)">驳回</button>`:''}
+          ${a.status==='published'?`<a class="btn sm" href="${a.publicUrl}" target="_blank" style="text-decoration:none">原文</a><button class="btn sm danger" onclick="reviewMpArticle(${a.id},'offline')">下线</button>`:''}
+          ${a.status==='rejected'||a.status==='offline'?`<button class="btn sm" onclick="reviewMpArticle(${a.id},true)">通过</button>`:''}</td>
+    </tr>`).join('');
+    m.innerHTML = `<h2>公众号系统</h2>
+      <p class="muted">公众平台后台：<a href="/mp/console" target="_blank">/mp/console</a>　官网公众号/小程序页的「立即注册 / 使用账号登录」已接入该后台。粉丝量、阅读量为模型数据；关注、点赞、留言为真实记录。</p>
+      <div class="grid">${cards}</div>
+      <div class="card"><h3>公众号审核（${accounts.length}）</h3>
+        <table><tr><th>公众号</th><th>类型 / 类目</th><th>运营者</th><th>粉丝 / 文章</th><th>状态</th><th>操作</th></tr>
+        ${oaRows||'<tr><td colspan="6">暂无公众号</td></tr>'}</table></div>
+      <div class="card"><h3>文章审核（${articles.length}）</h3>
+        <table><tr><th>标题 / 摘要</th><th>公众号 / 运营者</th><th>状态</th><th>数据</th><th>操作</th></tr>
+        ${artRows||'<tr><td colspan="5">暂无文章</td></tr>'}</table></div>
+      <div id="mpPreview"></div>`;
+  }catch(e){ m.innerHTML = '<h2>公众号系统</h2><p>加载失败：'+esc(e.message)+'</p>'; }
+}
+function previewMpArticle(id){
+  const a = mpArticleCache.find(x=>x.id===id);
+  if(!a) return;
+  const el = $('#mpPreview');
+  el.innerHTML = `<div class="card"><h3>文章预览：${esc(a.title)}</h3>
+    <p class="muted">${esc(a.oaName)}${a.author?' · '+esc(a.author):''} · ${esc((a.createdAt||'').slice(0,10))}</p>
+    ${a.coverUrl?`<p><img src="${esc(a.coverUrl)}" style="max-width:420px;border-radius:8px"></p>`:''}
+    <pre style="white-space:pre-wrap;font-family:inherit;line-height:1.8;background:#fafafa;border:1px solid #eee;border-radius:8px;padding:16px">${esc(a.content||'')}</pre>
+    <button class="btn sm" onclick="document.getElementById('mpPreview').innerHTML=''">关闭预览</button></div>`;
+  el.scrollIntoView({behavior:'smooth'});
+}
+async function reviewMpAccount(id, action){
+  let body;
+  if(action===true) body = {approve:true};
+  else if(action==='disable'){ const note = prompt('停用原因（将显示给运营者）：','违反平台规范，已停用'); if(note===null) return; body = {action:'disable',note}; }
+  else if(action==='enable'){ if(!confirm('恢复该公众号的正常运营？')) return; body = {action:'enable'}; }
+  else { const note = prompt('驳回原因（将显示给运营者）：','资料不符合开通规范'); if(note===null) return; body = {approve:false,note}; }
+  try{ await api(`/api/admin/mp/accounts/${id}/review`,{method:'POST',body:JSON.stringify(body)});
+    toast('公众号状态已更新'); showMp(); }catch(e){ toast(e.message); }
+}
+async function reviewMpArticle(id, action){
+  let body;
+  if(action===true) body = {approve:true};
+  else if(action==='offline'){ const note = prompt('下线原因（将显示给运营者）：','内容违规，已下线'); if(note===null) return; body = {action:'offline',note}; }
+  else { const note = prompt('驳回原因（将显示给运营者）：','内容不符合发布规范'); if(note===null) return; body = {approve:false,note}; }
+  try{ await api(`/api/admin/mp/articles/${id}/review`,{method:'POST',body:JSON.stringify(body)});
+    toast('文章状态已更新'); showMp(); }catch(e){ toast(e.message); }
 }
 
 // ---------- 接口文档 ----------
