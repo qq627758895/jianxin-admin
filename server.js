@@ -116,6 +116,12 @@ app.get('/api/docs', (req, res) => {
     { method: 'POST', path: '/api/ads/campaigns', desc: '新建广告计划（待平台审核）' },
     { method: 'GET', path: '/api/ads/placements', desc: '我的广告位（流量主，需广告账户 token）' },
     { method: 'POST', path: '/api/ads/placements', desc: '新建广告位（待平台审核）' },
+    { method: 'GET', path: '/api/mp/accounts', desc: '我的公众号列表（需账户 token）' },
+    { method: 'POST', path: '/api/mp/accounts', desc: '创建公众号（待平台审核）' },
+    { method: 'GET', path: '/api/mp/articles', desc: '我的文章列表（需账户 token）' },
+    { method: 'POST', path: '/api/mp/articles', desc: '新建文章草稿/提交审核' },
+    { method: 'GET', path: '/mp/oa/:id', desc: '公众号公开主页' },
+    { method: 'GET', path: '/mp/article/:id', desc: '文章公开阅读页' },
     { method: 'GET', path: '/api/docs', desc: '本接口文档' },
   ];
   logApi('/api/docs', 200, null);
@@ -820,6 +826,968 @@ app.post('/api/admin/ads/placements/:id/review', requireAuth, (req, res) => {
   res.json({ ok: true, data: placementView(p) });
 });
 
+// ---- 公众号系统（公众平台）----
+// 运营者创建公众号（平台审核）、发布文章（审核/定时发布/群发）、粉丝/菜单/自动回复/留言运营；
+// 读者通过公开主页与文章页关注、阅读、点赞、留言。账户复用广告账户体系。
+// 粉丝量/阅读量/粉丝名册等无真实流量来源的数据由模型生成（确定性种子）；
+// 关注/点赞/留言/群发记录为真实记录。群发额度：订阅号每日 1 次，服务号每月 4 次。
+const MP_TYPES = { subscribe: '订阅号', service: '服务号' };
+const MP_CATEGORIES = ['资讯媒体', '企业商家', '教育培训', '健康医疗', '金融财经', '科技数码', '文化娱乐', '体育运动', '美食餐饮', '旅游出行', '房产家居', '汽车交通', '时尚美妆', '母婴亲子', '本地生活', '政务民生', '其他'];
+db.officialAccounts = db.officialAccounts || [];
+db.articles = db.articles || [];
+db.articleComments = db.articleComments || [];
+db.mpMaterials = db.mpMaterials || [];
+db.mpBroadcasts = db.mpBroadcasts || [];
+db.mpRealFollowers = db.mpRealFollowers || [];
+db.mpFollowerMeta = db.mpFollowerMeta || {}; // "oaId:key" -> {tags:[], blacklisted, remark}
+db.mpTags = db.mpTags || {}; // oaId -> [标签名]
+
+function mpDaysBetween(a, b) {
+  return Math.floor((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000);
+}
+function mpNewFollowers(oa, ds) {
+  if (!oa.approvedAt) return 0;
+  const start = oa.approvedAt.slice(0, 10);
+  if (ds < start) return 0;
+  if (ds === start) return oa.seedFollowers || 0;
+  const dow = new Date(ds + 'T00:00:00Z').getUTCDay();
+  const weekend = (dow === 0 || dow === 6) ? 1.3 : 1;
+  const base = (oa.seedFollowers || 0) * 0.006 + 3;
+  return Math.round(base * weekend * (0.5 + seededRand('mpn' + oa.id + ds)));
+}
+function mpUnfollowers(oa, ds) {
+  if (!oa.approvedAt) return 0;
+  const start = oa.approvedAt.slice(0, 10);
+  if (ds <= start) return 0;
+  return Math.round(mpNewFollowers(oa, ds) * (0.08 + 0.15 * seededRand('mpu' + oa.id + ds)));
+}
+function mpFollowersOn(oa, ds) {
+  if (!oa.approvedAt) return 0;
+  const start = oa.approvedAt.slice(0, 10);
+  if (ds < start) return 0;
+  let total = 0;
+  const days = Math.min(mpDaysBetween(start, ds), 730);
+  for (let i = 0; i <= days; i++) {
+    const d = addDays(start, i);
+    total += mpNewFollowers(oa, d) - mpUnfollowers(oa, d);
+  }
+  return Math.max(0, total);
+}
+function mpRealFollowerCount(oaId) {
+  return db.mpRealFollowers.filter((f) => f.oaId === oaId).length;
+}
+function mpTotalFollowers(oa) {
+  return mpFollowersOn(oa, todayStr()) + mpRealFollowerCount(oa.id);
+}
+function mpArticleVisible(a) {
+  return a.status === 'published' && a.publishedAt && new Date(a.publishedAt) <= new Date();
+}
+function mpArticlePotential(a, oa) {
+  const openRate = oa && oa.type === 'service' ? 0.14 : 0.07;
+  const pubDs = a.publishedAt ? a.publishedAt.slice(0, 10) : todayStr();
+  const followers = oa ? Math.max(mpFollowersOn(oa, pubDs), 200) : 1000;
+  return Math.max(12, followers * openRate * (0.55 + 0.9 * seededRand('mpa' + a.id)));
+}
+function mpArticleReadsOn(a, oa, ds) {
+  if (a.status !== 'published' || !a.publishedAt) return 0;
+  const pub = a.publishedAt.slice(0, 10);
+  if (ds < pub || ds > todayStr()) return 0;
+  const age = mpDaysBetween(pub, ds);
+  if (age > 60) return 0;
+  return Math.round(mpArticlePotential(a, oa) * 0.46 * Math.pow(0.72, age) * (0.8 + 0.4 * seededRand('mpr' + a.id + ds)));
+}
+function mpArticleReads(a, oa) {
+  if (a.status !== 'published' || !a.publishedAt) return 0;
+  let total = 0;
+  const pub = a.publishedAt.slice(0, 10);
+  for (let i = 0; i <= 60; i++) {
+    const ds = addDays(pub, i);
+    if (ds > todayStr()) break;
+    total += mpArticleReadsOn(a, oa, ds);
+  }
+  return total;
+}
+function oaView(oa) {
+  const acct = db.adAccounts.find((a) => a.id === oa.accountId);
+  const arts = db.articles.filter((a) => a.oaId === oa.id);
+  return {
+    ...oa,
+    typeLabel: MP_TYPES[oa.type] || oa.type,
+    followers: mpTotalFollowers(oa),
+    articleCount: arts.length,
+    publishedCount: arts.filter((a) => mpArticleVisible(a)).length,
+    verified: !!(acct && acct.cert && acct.cert.status === 'verified'),
+    publicUrl: '/mp/oa/' + oa.id,
+  };
+}
+function articleView(a) {
+  const oa = db.officialAccounts.find((o) => o.id === a.oaId);
+  const reads = mpArticleReads(a, oa);
+  return {
+    ...a,
+    oaName: oa ? oa.name : '',
+    reads,
+    shares: Math.round(reads * (0.03 + 0.04 * seededRand('mps' + a.id))),
+    favorites: Math.round(reads * (0.01 + 0.02 * seededRand('mpf' + a.id))),
+    likeCount: Math.round(reads * 0.02) + (a.likes || 0),
+    commentCount: db.articleComments.filter((c) => c.articleId === a.id && c.status !== 'rejected').length,
+    scheduled: a.status === 'published' && a.publishedAt && new Date(a.publishedAt) > new Date(),
+    publicUrl: '/mp/article/' + a.id,
+  };
+}
+function mpOwnOa(req, res, id) {
+  const oa = db.officialAccounts.find((o) => String(o.id) === String(id));
+  if (!oa) { adErr(res, 404, '公众号不存在'); return null; }
+  if (oa.accountId !== req.adAccount.id) { adErr(res, 403, '无权操作该公众号'); return null; }
+  return oa;
+}
+function mpBroadcastQuota(oa) {
+  const now = new Date();
+  let used = 0, limit = 1, period = '今日';
+  if (oa.type === 'service') {
+    limit = 4; period = '本月';
+    const ym = todayStr().slice(0, 7);
+    used = db.mpBroadcasts.filter((b) => b.oaId === oa.id && b.sentAt.slice(0, 7) === ym).length;
+  } else {
+    used = db.mpBroadcasts.filter((b) => b.oaId === oa.id && b.sentAt.slice(0, 10) === todayStr()).length;
+  }
+  return { used, limit, remaining: Math.max(0, limit - used), period };
+}
+
+// ---- 公众号：运营者 ----
+app.get('/api/mp/meta', (req, res) => {
+  res.json({ ok: true, data: { types: MP_TYPES, categories: MP_CATEGORIES } });
+});
+app.get('/api/mp/accounts', requireAdAuth, (req, res) => {
+  const list = db.officialAccounts.filter((o) => o.accountId === req.adAccount.id)
+    .sort((a, b) => a.id - b.id).map(oaView);
+  res.json({ ok: true, data: list });
+});
+app.post('/api/mp/accounts', requireAdAuth, (req, res) => {
+  const b = req.body || {};
+  const name = String(b.name || '').trim();
+  const wxid = String(b.wxid || '').trim();
+  const type = MP_TYPES[b.type] ? b.type : '';
+  const category = String(b.category || '').trim();
+  const intro = String(b.intro || '').trim().slice(0, 120);
+  const avatarUrl = String(b.avatarUrl || '').trim();
+  if (name.length < 2 || name.length > 30) return adErr(res, 400, '公众号名称应为 2–30 个字符');
+  if (!/^[a-zA-Z][a-zA-Z0-9_-]{5,19}$/.test(wxid)) return adErr(res, 400, '简信号应以字母开头，6–20 位字母/数字/下划线/减号');
+  if (!type) return adErr(res, 400, '请选择公众号类型（订阅号/服务号）');
+  if (!MP_CATEGORIES.includes(category)) return adErr(res, 400, '请选择运营类目');
+  if (avatarUrl && !/^https?:\/\//i.test(avatarUrl)) return adErr(res, 400, '头像链接应以 http:// 或 https:// 开头');
+  const mine = db.officialAccounts.filter((o) => o.accountId === req.adAccount.id);
+  if (mine.length >= 5) return adErr(res, 400, '每个账户最多创建 5 个公众号');
+  if (db.officialAccounts.some((o) => o.name === name && o.status !== 'rejected')) return adErr(res, 409, '该公众号名称已被占用');
+  if (db.officialAccounts.some((o) => o.wxid.toLowerCase() === wxid.toLowerCase())) return adErr(res, 409, '该简信号已被占用');
+  const now = new Date().toISOString();
+  const oa = {
+    id: nextId(db.officialAccounts), accountId: req.adAccount.id, name, wxid, type, category, intro, avatarUrl,
+    status: 'pending', reviewNote: '', seedFollowers: 0, approvedAt: null,
+    menus: [], autoReply: { subscribe: '', keywords: [], default: '' },
+    settings: { commentsEnabled: true, rewardEnabled: false },
+    createdAt: now, updatedAt: now,
+  };
+  db.officialAccounts.push(oa);
+  saveDb(db);
+  res.json({ ok: true, data: oaView(oa) });
+});
+app.put('/api/mp/accounts/:id', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  const b = req.body || {};
+  if (b.intro != null) oa.intro = String(b.intro).trim().slice(0, 120);
+  if (b.avatarUrl != null) {
+    const u = String(b.avatarUrl).trim();
+    if (u && !/^https?:\/\//i.test(u)) return adErr(res, 400, '头像链接应以 http:// 或 https:// 开头');
+    oa.avatarUrl = u;
+  }
+  if (b.category != null) {
+    if (!MP_CATEGORIES.includes(b.category)) return adErr(res, 400, '请选择运营类目');
+    oa.category = b.category;
+  }
+  oa.updatedAt = new Date().toISOString();
+  saveDb(db);
+  res.json({ ok: true, data: oaView(oa) });
+});
+app.delete('/api/mp/accounts/:id', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  const artIds = db.articles.filter((a) => a.oaId === oa.id).map((a) => a.id);
+  db.articles = db.articles.filter((a) => a.oaId !== oa.id);
+  db.articleComments = db.articleComments.filter((c) => !artIds.includes(c.articleId));
+  db.mpMaterials = db.mpMaterials.filter((m) => m.oaId !== oa.id);
+  db.mpBroadcasts = db.mpBroadcasts.filter((x) => x.oaId !== oa.id);
+  db.mpRealFollowers = db.mpRealFollowers.filter((f) => f.oaId !== oa.id);
+  delete db.mpTags[oa.id];
+  for (const k of Object.keys(db.mpFollowerMeta)) if (k.startsWith(oa.id + ':')) delete db.mpFollowerMeta[k];
+  db.officialAccounts = db.officialAccounts.filter((o) => o.id !== oa.id);
+  saveDb(db);
+  res.json({ ok: true, data: { deleted: true } });
+});
+app.get('/api/mp/accounts/:id/overview', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  const days = Math.min(30, Math.max(7, Number(req.query.days) || 14));
+  const arts = db.articles.filter((a) => a.oaId === oa.id);
+  const daily = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const ds = addDays(todayStr(), -i);
+    const nf = mpNewFollowers(oa, ds), uf = mpUnfollowers(oa, ds);
+    daily.push({
+      date: ds, newFollowers: nf, unfollowers: uf, net: nf - uf,
+      total: mpFollowersOn(oa, ds) + mpRealFollowerCount(oa.id),
+      reads: arts.reduce((s, a) => s + mpArticleReadsOn(a, oa, ds), 0),
+    });
+  }
+  const last7 = daily.slice(-7);
+  res.json({
+    ok: true,
+    data: {
+      oa: oaView(oa), daily,
+      totals: {
+        followers: mpTotalFollowers(oa),
+        newFollowers7d: last7.reduce((s, d) => s + d.newFollowers, 0),
+        reads7d: last7.reduce((s, d) => s + d.reads, 0),
+        articles: arts.length,
+        published: arts.filter((a) => mpArticleVisible(a)).length,
+        pendingArticles: arts.filter((a) => a.status === 'pending').length,
+        pendingComments: db.articleComments.filter((c) => c.oaId === oa.id && c.status === 'pending').length,
+      },
+      recentArticles: arts.slice().sort((a, b) => b.id - a.id).slice(0, 5).map(articleView),
+      broadcastQuota: mpBroadcastQuota(oa),
+    },
+  });
+});
+
+// ---- 公众号：文章 ----
+function mpSanitizeArticle(b, existing) {
+  const out = existing ? { ...existing } : {};
+  if (b.title != null) out.title = String(b.title).trim().slice(0, 64);
+  if (b.author != null) out.author = String(b.author).trim().slice(0, 16);
+  if (b.coverUrl != null) out.coverUrl = String(b.coverUrl).trim();
+  if (b.digest != null) out.digest = String(b.digest).trim().slice(0, 120);
+  if (b.content != null) out.content = String(b.content).slice(0, 50000);
+  if (b.sourceUrl != null) out.sourceUrl = String(b.sourceUrl).trim();
+  if (b.commentsEnabled != null) out.commentsEnabled = !!b.commentsEnabled;
+  if (b.scheduledAt !== undefined) out.scheduledAt = b.scheduledAt ? String(b.scheduledAt) : null;
+  return out;
+}
+function mpValidateArticleForSubmit(a) {
+  if (!a.title) return '请填写文章标题';
+  if (!a.content || !a.content.trim()) return '请填写文章正文';
+  if (a.coverUrl && !/^https?:\/\//i.test(a.coverUrl)) return '封面图链接应以 http:// 或 https:// 开头';
+  if (a.sourceUrl && !/^https?:\/\//i.test(a.sourceUrl)) return '原文链接应以 http:// 或 https:// 开头';
+  if (a.scheduledAt && isNaN(new Date(a.scheduledAt))) return '定时发布时间格式不正确';
+  return '';
+}
+app.get('/api/mp/articles', requireAdAuth, (req, res) => {
+  let list = db.articles.filter((a) => a.accountId === req.adAccount.id);
+  if (req.query.oaId) list = list.filter((a) => String(a.oaId) === String(req.query.oaId));
+  if (req.query.status) list = list.filter((a) => a.status === req.query.status);
+  list = list.slice().sort((a, b) => b.id - a.id).map(articleView);
+  res.json({ ok: true, data: list });
+});
+app.post('/api/mp/articles', requireAdAuth, (req, res) => {
+  const b = req.body || {};
+  const oa = mpOwnOa(req, res, b.oaId);
+  if (!oa) return;
+  const now = new Date().toISOString();
+  const a = mpSanitizeArticle(b, {
+    id: nextId(db.articles), oaId: oa.id, accountId: req.adAccount.id,
+    title: '', author: '', coverUrl: '', digest: '', content: '', sourceUrl: '',
+    commentsEnabled: true, scheduledAt: null, status: 'draft', reviewNote: '',
+    likes: 0, broadcastAt: null, publishedAt: null, createdAt: now, updatedAt: now,
+  });
+  if (!a.title) return adErr(res, 400, '请填写文章标题');
+  if (b.submit) {
+    if (oa.status !== 'active') return adErr(res, 403, '公众号尚未通过审核，不能提交文章');
+    const err = mpValidateArticleForSubmit(a);
+    if (err) return adErr(res, 400, err);
+    a.status = 'pending';
+  }
+  db.articles.push(a);
+  saveDb(db);
+  res.json({ ok: true, data: articleView(a) });
+});
+app.put('/api/mp/articles/:id', requireAdAuth, (req, res) => {
+  const a = db.articles.find((x) => String(x.id) === req.params.id);
+  if (!a) return adErr(res, 404, '文章不存在');
+  if (a.accountId !== req.adAccount.id) return adErr(res, 403, '无权操作该文章');
+  const b = req.body || {};
+  const oa = db.officialAccounts.find((o) => o.id === a.oaId);
+  const merged = mpSanitizeArticle(b, a);
+  if (!merged.title) return adErr(res, 400, '请填写文章标题');
+  if (b.withdraw) {
+    if (a.status !== 'pending') return adErr(res, 400, '只有待审核文章可以撤回');
+    merged.status = 'draft';
+  } else if (b.submit) {
+    if (!oa || oa.status !== 'active') return adErr(res, 403, '公众号尚未通过审核，不能提交文章');
+    const err = mpValidateArticleForSubmit(merged);
+    if (err) return adErr(res, 400, err);
+    merged.status = 'pending';
+    merged.reviewNote = '';
+  } else if (a.status === 'published') {
+    // 已发布文章修改后重新进入审核
+    merged.status = 'pending';
+    merged.reviewNote = '';
+  } else if (a.status === 'rejected') {
+    merged.status = 'draft';
+  }
+  merged.updatedAt = new Date().toISOString();
+  Object.assign(a, merged);
+  saveDb(db);
+  res.json({ ok: true, data: articleView(a) });
+});
+app.delete('/api/mp/articles/:id', requireAdAuth, (req, res) => {
+  const a = db.articles.find((x) => String(x.id) === req.params.id);
+  if (!a) return adErr(res, 404, '文章不存在');
+  if (a.accountId !== req.adAccount.id) return adErr(res, 403, '无权操作该文章');
+  db.articles = db.articles.filter((x) => x.id !== a.id);
+  db.articleComments = db.articleComments.filter((c) => c.articleId !== a.id);
+  saveDb(db);
+  res.json({ ok: true, data: { deleted: true } });
+});
+app.post('/api/mp/articles/:id/broadcast', requireAdAuth, (req, res) => {
+  const a = db.articles.find((x) => String(x.id) === req.params.id);
+  if (!a) return adErr(res, 404, '文章不存在');
+  if (a.accountId !== req.adAccount.id) return adErr(res, 403, '无权操作该文章');
+  const oa = db.officialAccounts.find((o) => o.id === a.oaId);
+  if (!oa || oa.status !== 'active') return adErr(res, 403, '公众号状态异常，不能群发');
+  if (!mpArticleVisible(a)) return adErr(res, 400, '只有已发布的文章可以群发');
+  const quota = mpBroadcastQuota(oa);
+  if (quota.remaining <= 0) {
+    return adErr(res, 400, oa.type === 'service'
+      ? '本月群发次数已用完（服务号每月 4 次）'
+      : '今日群发次数已用完（订阅号每日 1 次）');
+  }
+  const tag = String((req.body && req.body.tag) || '').trim();
+  let recipients = mpTotalFollowers(oa);
+  if (tag) {
+    const tagged = Object.entries(db.mpFollowerMeta)
+      .filter(([k, v]) => k.startsWith(oa.id + ':') && (v.tags || []).includes(tag) && !v.blacklisted).length;
+    recipients = Math.max(tagged, Math.round(recipients * (0.05 + 0.2 * seededRand('mpbt' + oa.id + tag))));
+  }
+  const rec = {
+    id: nextId(db.mpBroadcasts), oaId: oa.id, articleId: a.id, articleTitle: a.title,
+    tag, recipients, sentAt: new Date().toISOString(),
+  };
+  db.mpBroadcasts.push(rec);
+  a.broadcastAt = rec.sentAt;
+  saveDb(db);
+  res.json({ ok: true, data: { broadcast: rec, quota: mpBroadcastQuota(oa) } });
+});
+app.get('/api/mp/broadcasts', requireAdAuth, (req, res) => {
+  let list = db.mpBroadcasts.filter((x) => {
+    const oa = db.officialAccounts.find((o) => o.id === x.oaId);
+    return oa && oa.accountId === req.adAccount.id;
+  });
+  if (req.query.oaId) list = list.filter((x) => String(x.oaId) === String(req.query.oaId));
+  res.json({ ok: true, data: list.slice().sort((a, b) => b.id - a.id) });
+});
+
+// ---- 公众号：素材库 ----
+app.get('/api/mp/materials', requireAdAuth, (req, res) => {
+  let list = db.mpMaterials.filter((m) => m.accountId === req.adAccount.id);
+  if (req.query.oaId) list = list.filter((m) => String(m.oaId) === String(req.query.oaId));
+  res.json({ ok: true, data: list.slice().sort((a, b) => b.id - a.id) });
+});
+app.post('/api/mp/materials', requireAdAuth, (req, res) => {
+  const b = req.body || {};
+  const oa = mpOwnOa(req, res, b.oaId);
+  if (!oa) return;
+  const url = String(b.url || '').trim();
+  if (!/^https?:\/\//i.test(url)) return adErr(res, 400, '素材链接应以 http:// 或 https:// 开头');
+  const m = {
+    id: nextId(db.mpMaterials), oaId: oa.id, accountId: req.adAccount.id,
+    name: String(b.name || '').trim().slice(0, 40) || '图片素材', url,
+    createdAt: new Date().toISOString(),
+  };
+  db.mpMaterials.push(m);
+  saveDb(db);
+  res.json({ ok: true, data: m });
+});
+app.delete('/api/mp/materials/:id', requireAdAuth, (req, res) => {
+  const m = db.mpMaterials.find((x) => String(x.id) === req.params.id);
+  if (!m) return adErr(res, 404, '素材不存在');
+  if (m.accountId !== req.adAccount.id) return adErr(res, 403, '无权操作该素材');
+  db.mpMaterials = db.mpMaterials.filter((x) => x.id !== m.id);
+  saveDb(db);
+  res.json({ ok: true, data: { deleted: true } });
+});
+
+// ---- 公众号：粉丝管理 ----
+// 粉丝名册由模型生成（运营数据），标签/黑名单/备注为真实运营记录；公开页关注为真实记录。
+const MP_NICK_A = ['小', '阿', '大', '老', '晨', '晚', '青', '白', '南', '北', '星', '月', '云', '风', '雨', '雪', '山', '海', '林', '子'];
+const MP_NICK_B = ['明', '华', '强', '伟', '芳', '娜', '敏', '静', '磊', '洋', '艳', '杰', '涛', '雪', '晨', '子涵', '一诺', '欣怡', '浩然', '雨泽', '思远', '嘉琪', '文博', '晓彤', '天宇', '若曦', '子墨', '清扬', '安然', '乐天'];
+function mpFollowerRoster(oa, limit) {
+  const total = mpFollowersOn(oa, todayStr());
+  const n = Math.min(limit || 200, total);
+  const list = [];
+  for (let i = 0; i < n; i++) {
+    const r1 = seededRand('mpfl' + oa.id + '-' + i + 'a');
+    const r2 = seededRand('mpfl' + oa.id + '-' + i + 'b');
+    const r3 = seededRand('mpfl' + oa.id + '-' + i + 'c');
+    const r4 = seededRand('mpfl' + oa.id + '-' + i + 'd');
+    list.push({
+      key: 's' + i,
+      nickname: MP_NICK_A[Math.floor(r1 * MP_NICK_A.length)] + MP_NICK_B[Math.floor(r2 * MP_NICK_B.length)],
+      region: AD_REGIONS[Math.floor(r4 * (AD_REGIONS.length - 1))],
+      gender: r2 > 0.5 ? '男' : '女',
+      followedAt: addDays(todayStr(), -Math.floor(Math.pow(r3, 1.6) * 180)),
+      simulated: true,
+    });
+  }
+  return list;
+}
+function mpFollowerList(oa) {
+  const real = db.mpRealFollowers.filter((f) => f.oaId === oa.id).map((f) => ({
+    key: 'r' + f.id, nickname: f.nickname || '简信用户', region: '', gender: '',
+    followedAt: f.followedAt.slice(0, 10), simulated: false,
+  }));
+  const all = real.concat(mpFollowerRoster(oa, 200));
+  return all.map((f) => {
+    const meta = db.mpFollowerMeta[oa.id + ':' + f.key] || {};
+    return { ...f, tags: meta.tags || [], blacklisted: !!meta.blacklisted, remark: meta.remark || '' };
+  }).sort((a, b) => (a.followedAt < b.followedAt ? 1 : -1));
+}
+app.get('/api/mp/accounts/:id/followers', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  let list = mpFollowerList(oa);
+  if (req.query.tag) list = list.filter((f) => f.tags.includes(req.query.tag));
+  if (req.query.blacklisted === '1') list = list.filter((f) => f.blacklisted);
+  if (req.query.q) list = list.filter((f) => f.nickname.includes(req.query.q) || f.remark.includes(req.query.q));
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const pageSize = 20;
+  const tags = (db.mpTags[oa.id] || []).map((name) => ({
+    name,
+    count: Object.entries(db.mpFollowerMeta)
+      .filter(([k, v]) => k.startsWith(oa.id + ':') && (v.tags || []).includes(name)).length,
+  }));
+  res.json({
+    ok: true,
+    data: {
+      total: mpTotalFollowers(oa), rosterTotal: list.length, page, pageSize,
+      list: list.slice((page - 1) * pageSize, page * pageSize), tags,
+    },
+  });
+});
+app.put('/api/mp/accounts/:id/followers/:key', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  const b = req.body || {};
+  const k = oa.id + ':' + req.params.key;
+  const meta = db.mpFollowerMeta[k] || { tags: [], blacklisted: false, remark: '' };
+  if (Array.isArray(b.tags)) meta.tags = b.tags.map((t) => String(t).slice(0, 12)).filter(Boolean).slice(0, 10);
+  if (b.blacklisted != null) meta.blacklisted = !!b.blacklisted;
+  if (b.remark != null) meta.remark = String(b.remark).slice(0, 40);
+  db.mpFollowerMeta[k] = meta;
+  saveDb(db);
+  res.json({ ok: true, data: meta });
+});
+app.post('/api/mp/accounts/:id/tags', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  const name = String((req.body && req.body.name) || '').trim().slice(0, 12);
+  if (!name) return adErr(res, 400, '请填写标签名称');
+  db.mpTags[oa.id] = db.mpTags[oa.id] || [];
+  if (db.mpTags[oa.id].includes(name)) return adErr(res, 409, '标签已存在');
+  if (db.mpTags[oa.id].length >= 20) return adErr(res, 400, '最多创建 20 个标签');
+  db.mpTags[oa.id].push(name);
+  saveDb(db);
+  res.json({ ok: true, data: db.mpTags[oa.id] });
+});
+app.delete('/api/mp/accounts/:id/tags/:name', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  const name = decodeURIComponent(req.params.name);
+  db.mpTags[oa.id] = (db.mpTags[oa.id] || []).filter((t) => t !== name);
+  for (const [k, v] of Object.entries(db.mpFollowerMeta)) {
+    if (k.startsWith(oa.id + ':') && v.tags) v.tags = v.tags.filter((t) => t !== name);
+  }
+  saveDb(db);
+  res.json({ ok: true, data: db.mpTags[oa.id] });
+});
+
+// ---- 公众号：自定义菜单 / 自动回复 / 功能设置 ----
+app.put('/api/mp/accounts/:id/menus', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  const menus = Array.isArray(req.body && req.body.menus) ? req.body.menus : null;
+  if (!menus) return adErr(res, 400, '菜单数据格式不正确');
+  if (menus.length > 3) return adErr(res, 400, '一级菜单最多 3 个');
+  const cleanItem = (it) => {
+    const name = String((it && it.name) || '').trim().slice(0, 16);
+    const type = it && it.type === 'article' ? 'article' : 'view';
+    const url = String((it && it.url) || '').trim();
+    const articleId = it && it.articleId ? Number(it.articleId) : null;
+    if (!name) return { error: '菜单名称不能为空' };
+    if (type === 'view' && url && !/^https?:\/\//i.test(url)) return { error: '菜单链接应以 http:// 或 https:// 开头' };
+    if (type === 'article') {
+      const art = db.articles.find((a) => a.id === articleId && a.oaId === oa.id && mpArticleVisible(a));
+      if (!art) return { error: '菜单关联的文章不存在或未发布' };
+    }
+    return { name, type, url, articleId };
+  };
+  const cleaned = [];
+  for (const m of menus) {
+    const subs = Array.isArray(m.sub) ? m.sub : [];
+    if (subs.length > 5) return adErr(res, 400, '二级菜单最多 5 个');
+    const top = cleanItem(m);
+    if (top.error) return adErr(res, 400, top.error);
+    top.sub = [];
+    for (const s of subs) {
+      const sub = cleanItem(s);
+      if (sub.error) return adErr(res, 400, sub.error);
+      top.sub.push(sub);
+    }
+    cleaned.push(top);
+  }
+  oa.menus = cleaned;
+  oa.updatedAt = new Date().toISOString();
+  saveDb(db);
+  res.json({ ok: true, data: oa.menus });
+});
+app.put('/api/mp/accounts/:id/autoreply', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  const b = req.body || {};
+  const keywords = Array.isArray(b.keywords) ? b.keywords : [];
+  if (keywords.length > 50) return adErr(res, 400, '关键词规则最多 50 条');
+  const cleaned = [];
+  for (const k of keywords) {
+    const keyword = String((k && k.keyword) || '').trim().slice(0, 30);
+    const reply = String((k && k.reply) || '').trim().slice(0, 600);
+    if (!keyword || !reply) return adErr(res, 400, '关键词和回复内容不能为空');
+    cleaned.push({ keyword, reply });
+  }
+  oa.autoReply = {
+    subscribe: String(b.subscribe || '').trim().slice(0, 600),
+    keywords: cleaned,
+    default: String(b.default || '').trim().slice(0, 600),
+  };
+  oa.updatedAt = new Date().toISOString();
+  saveDb(db);
+  res.json({ ok: true, data: oa.autoReply });
+});
+app.post('/api/mp/accounts/:id/autoreply/test', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  const msg = String((req.body && req.body.message) || '').trim();
+  const ar = oa.autoReply || { keywords: [] };
+  const hit = (ar.keywords || []).find((k) => msg && msg.includes(k.keyword));
+  res.json({
+    ok: true,
+    data: hit
+      ? { matched: hit.keyword, reply: hit.reply }
+      : { matched: null, reply: ar.default || '（未设置默认回复）' },
+  });
+});
+app.put('/api/mp/accounts/:id/settings', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  const b = req.body || {};
+  oa.settings = oa.settings || { commentsEnabled: true, rewardEnabled: false };
+  if (b.commentsEnabled != null) oa.settings.commentsEnabled = !!b.commentsEnabled;
+  if (b.rewardEnabled != null) oa.settings.rewardEnabled = !!b.rewardEnabled;
+  oa.updatedAt = new Date().toISOString();
+  saveDb(db);
+  res.json({ ok: true, data: oa.settings });
+});
+
+// ---- 公众号：留言管理 ----
+app.get('/api/mp/comments', requireAdAuth, (req, res) => {
+  let list = db.articleComments.filter((c) => {
+    const oa = db.officialAccounts.find((o) => o.id === c.oaId);
+    return oa && oa.accountId === req.adAccount.id;
+  });
+  if (req.query.oaId) list = list.filter((c) => String(c.oaId) === String(req.query.oaId));
+  if (req.query.status) list = list.filter((c) => c.status === req.query.status);
+  list = list.slice().sort((a, b) => b.id - a.id).map((c) => {
+    const art = db.articles.find((a) => a.id === c.articleId);
+    return { ...c, articleTitle: art ? art.title : '' };
+  });
+  res.json({ ok: true, data: list });
+});
+app.post('/api/mp/comments/:id/moderate', requireAdAuth, (req, res) => {
+  const c = db.articleComments.find((x) => String(x.id) === req.params.id);
+  if (!c) return adErr(res, 404, '留言不存在');
+  const oa = db.officialAccounts.find((o) => o.id === c.oaId);
+  if (!oa || oa.accountId !== req.adAccount.id) return adErr(res, 403, '无权操作该留言');
+  const b = req.body || {};
+  if (b.action === 'feature') c.status = 'featured';
+  else if (b.action === 'approve') c.status = 'approved';
+  else if (b.action === 'reject') c.status = 'rejected';
+  else if (b.action === 'delete') {
+    db.articleComments = db.articleComments.filter((x) => x.id !== c.id);
+    saveDb(db);
+    return res.json({ ok: true, data: { deleted: true } });
+  } else if (b.action === 'reply') {
+    c.reply = String(b.reply || '').trim().slice(0, 300);
+    if (c.status === 'pending') c.status = 'approved';
+  } else return adErr(res, 400, '未知操作');
+  saveDb(db);
+  res.json({ ok: true, data: c });
+});
+
+// ---- 公众号：数据统计 ----
+app.get('/api/mp/accounts/:id/stats', requireAdAuth, (req, res) => {
+  const oa = mpOwnOa(req, res, req.params.id);
+  if (!oa) return;
+  const days = [7, 14, 30].includes(Number(req.query.days)) ? Number(req.query.days) : 14;
+  const arts = db.articles.filter((a) => a.oaId === oa.id);
+  const daily = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const ds = addDays(todayStr(), -i);
+    const reads = arts.reduce((s, a) => s + mpArticleReadsOn(a, oa, ds), 0);
+    daily.push({
+      date: ds,
+      newFollowers: mpNewFollowers(oa, ds),
+      unfollowers: mpUnfollowers(oa, ds),
+      totalFollowers: mpFollowersOn(oa, ds) + mpRealFollowerCount(oa.id),
+      reads,
+      shares: Math.round(reads * 0.045),
+      messages: Math.round(mpFollowersOn(oa, ds) * 0.004 * (0.5 + seededRand('mpmsg' + oa.id + ds))),
+    });
+  }
+  const topArticles = arts.filter((a) => a.status === 'published').map(articleView)
+    .sort((a, b) => b.reads - a.reads).slice(0, 10);
+  const menuClicks = (oa.menus || []).map((m) => {
+    let clicks = 0;
+    for (let i = days - 1; i >= 0; i--) {
+      const ds = addDays(todayStr(), -i);
+      clicks += Math.round(mpFollowersOn(oa, ds) * 0.012 * (0.4 + seededRand('mpmc' + oa.id + m.name + ds)));
+    }
+    return { name: m.name, clicks };
+  });
+  res.json({ ok: true, data: { daily, topArticles, menuClicks } });
+});
+
+// ---- 公众号：读者公开接口 ----
+app.post('/api/mp/oa/:id/follow', (req, res) => {
+  const oa = db.officialAccounts.find((o) => String(o.id) === req.params.id);
+  if (!oa || oa.status !== 'active') return adErr(res, 404, '公众号不存在');
+  const nickname = String((req.body && req.body.nickname) || '').trim().slice(0, 20);
+  if (nickname && db.mpRealFollowers.some((f) => f.oaId === oa.id && f.nickname === nickname)) {
+    return res.json({ ok: true, data: { followers: mpTotalFollowers(oa), already: true } });
+  }
+  db.mpRealFollowers.push({
+    id: nextId(db.mpRealFollowers), oaId: oa.id, nickname,
+    followedAt: new Date().toISOString(),
+  });
+  saveDb(db);
+  res.json({ ok: true, data: { followers: mpTotalFollowers(oa), already: false } });
+});
+app.post('/api/mp/articles/:id/like', (req, res) => {
+  const a = db.articles.find((x) => String(x.id) === req.params.id);
+  if (!a || !mpArticleVisible(a)) return adErr(res, 404, '文章不存在');
+  a.likes = (a.likes || 0) + 1;
+  saveDb(db);
+  res.json({ ok: true, data: { likeCount: articleView(a).likeCount } });
+});
+app.get('/api/mp/articles/:id/comments', (req, res) => {
+  const a = db.articles.find((x) => String(x.id) === req.params.id);
+  if (!a || !mpArticleVisible(a)) return adErr(res, 404, '文章不存在');
+  const list = db.articleComments
+    .filter((c) => c.articleId === a.id && (c.status === 'featured' || c.status === 'approved'))
+    .sort((x, y) => (y.status === 'featured') - (x.status === 'featured') || y.id - x.id)
+    .map((c) => ({ id: c.id, nickname: c.nickname, content: c.content, reply: c.reply || '', featured: c.status === 'featured', createdAt: c.createdAt }));
+  res.json({ ok: true, data: list });
+});
+app.post('/api/mp/articles/:id/comments', (req, res) => {
+  const a = db.articles.find((x) => String(x.id) === req.params.id);
+  if (!a || !mpArticleVisible(a)) return adErr(res, 404, '文章不存在');
+  const oa = db.officialAccounts.find((o) => o.id === a.oaId);
+  if (!oa || oa.status !== 'active') return adErr(res, 404, '公众号不存在');
+  if (oa.settings && oa.settings.commentsEnabled === false) return adErr(res, 403, '该公众号已关闭留言');
+  if (a.commentsEnabled === false) return adErr(res, 403, '该文章已关闭留言');
+  const nickname = String((req.body && req.body.nickname) || '').trim().slice(0, 20);
+  const content = String((req.body && req.body.content) || '').trim().slice(0, 300);
+  if (!nickname) return adErr(res, 400, '请填写昵称');
+  if (!content) return adErr(res, 400, '请填写留言内容');
+  const c = {
+    id: nextId(db.articleComments), articleId: a.id, oaId: oa.id, nickname, content,
+    status: 'pending', reply: '', createdAt: new Date().toISOString(),
+  };
+  db.articleComments.push(c);
+  saveDb(db);
+  res.json({ ok: true, data: { id: c.id, message: '留言已提交，审核通过后展示' } });
+});
+
+// ---- 公众号：公开页面（主页 / 文章页）----
+function mpEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function mpRenderContent(content) {
+  // Markdown-lite：## 标题 / **加粗** / ![图](url) / [链接](url) / > 引用 / - 列表 / --- 分割线
+  const lines = String(content || '').split(/\r?\n/);
+  let html = '', inList = false;
+  const inline = (s) => mpEsc(s)
+    .replace(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g, '<img src="$2" alt="$1" style="max-width:100%;border-radius:6px;display:block;margin:12px auto">')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="color:#576b95;text-decoration:none">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) { if (inList) { html += '</ul>'; inList = false; } continue; }
+    if (line.startsWith('- ')) {
+      if (!inList) { html += '<ul style="padding-left:22px;margin:10px 0">'; inList = true; }
+      html += '<li style="margin:6px 0;line-height:1.75">' + inline(line.slice(2)) + '</li>';
+      continue;
+    }
+    if (inList) { html += '</ul>'; inList = false; }
+    if (line === '---') html += '<hr style="border:0;border-top:1px solid #e5e5e5;margin:22px 0">';
+    else if (line.startsWith('### ')) html += '<h3 style="font-size:17px;margin:22px 0 10px;color:#222">' + inline(line.slice(4)) + '</h3>';
+    else if (line.startsWith('## ')) html += '<h2 style="font-size:19px;margin:26px 0 12px;color:#222">' + inline(line.slice(3)) + '</h2>';
+    else if (line.startsWith('> ')) html += '<blockquote style="margin:14px 0;padding:10px 16px;background:#f7f7f7;border-left:3px solid #07c160;color:#555;line-height:1.75">' + inline(line.slice(2)) + '</blockquote>';
+    else if (/^!\[[^\]]*\]\(https?:\/\/[^)\s]+\)$/.test(line)) html += '<p style="margin:12px 0">' + inline(line) + '</p>';
+    else html += '<p style="margin:12px 0;line-height:1.85;font-size:16px;color:#333">' + inline(line) + '</p>';
+  }
+  if (inList) html += '</ul>';
+  return html;
+}
+function mpAvatarHTML(oa, size) {
+  if (oa.avatarUrl) return `<img src="${mpEsc(oa.avatarUrl)}" alt="" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover">`;
+  return `<span style="display:inline-flex;width:${size}px;height:${size}px;border-radius:50%;background:#07c160;color:#fff;align-items:center;justify-content:center;font-size:${Math.round(size * 0.42)}px;font-weight:600">${mpEsc((oa.name || '简').charAt(0))}</span>`;
+}
+function mpPageShell(title, body) {
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${mpEsc(title)}</title><style>body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f5f5f5;color:#222}a{color:#576b95;text-decoration:none}button{font-family:inherit;cursor:pointer}</style></head><body>${body}</body></html>`;
+}
+app.get('/mp/oa/:id', (req, res) => {
+  const oa = db.officialAccounts.find((o) => String(o.id) === req.params.id);
+  if (!oa || oa.status === 'pending' || oa.status === 'rejected') {
+    return res.status(404).send(mpPageShell('公众号不存在', '<div style="max-width:640px;margin:80px auto;text-align:center;color:#888">公众号不存在或尚未通过审核</div>'));
+  }
+  if (oa.status === 'disabled') {
+    return res.send(mpPageShell(oa.name, '<div style="max-width:640px;margin:80px auto;text-align:center;color:#888">该公众号已被平台停用</div>'));
+  }
+  const view = oaView(oa);
+  const arts = db.articles.filter((a) => a.oaId === oa.id && mpArticleVisible(a))
+    .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)).map(articleView);
+  const artList = arts.length ? arts.map((a) => `
+    <a href="/mp/article/${a.id}" style="display:flex;gap:14px;background:#fff;padding:16px;border-radius:10px;margin:12px 0;color:#222">
+      <span style="flex:1;min-width:0">
+        <span style="display:block;font-size:16px;font-weight:600;line-height:1.45">${mpEsc(a.title)}</span>
+        <span style="display:block;font-size:13px;color:#888;margin-top:6px;line-height:1.5">${mpEsc(a.digest || '')}</span>
+        <span style="display:block;font-size:12px;color:#aaa;margin-top:8px">${a.publishedAt.slice(0, 10)} · 阅读 ${a.reads}</span>
+      </span>
+      ${a.coverUrl ? `<img src="${mpEsc(a.coverUrl)}" alt="" style="width:96px;height:72px;object-fit:cover;border-radius:6px;flex:none">` : ''}
+    </a>`).join('')
+    : '<div style="background:#fff;border-radius:10px;padding:36px;text-align:center;color:#999;margin:12px 0">暂无已发布文章</div>';
+  const menus = (oa.menus || []).map((m, i) => {
+    const href = m.type === 'article' && m.articleId ? '/mp/article/' + m.articleId : (m.url || '#');
+    const subs = (m.sub || []).map((s) => {
+      const sh = s.type === 'article' && s.articleId ? '/mp/article/' + s.articleId : (s.url || '#');
+      return `<a href="${mpEsc(sh)}" style="display:block;padding:11px 8px;color:#333;font-size:14px;border-bottom:1px solid #f0f0f0">${mpEsc(s.name)}</a>`;
+    }).join('');
+    return `<span style="flex:1;position:relative;text-align:center">
+      ${subs ? `<span id="submenu-${i}" style="display:none;position:absolute;bottom:52px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid #e5e5e5;border-radius:8px;min-width:130px;box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:5">${subs}</span>
+      <button onclick="toggleSub(${i})" style="width:100%;height:50px;border:0;background:none;font-size:15px;color:#333">${mpEsc(m.name)}</button>`
+      : `<a href="${mpEsc(href)}" style="display:flex;height:50px;align-items:center;justify-content:center;font-size:15px;color:#333">${mpEsc(m.name)}</a>`}
+    </span>`;
+  }).join('');
+  res.send(mpPageShell(oa.name + ' - 简信公众号', `
+  <div style="max-width:680px;margin:0 auto;padding:0 16px ${menus ? '76px' : '40px'}">
+    <div style="background:#fff;border-radius:0 0 14px 14px;padding:28px 22px 22px;text-align:center;margin:0 -16px">
+      ${mpAvatarHTML(oa, 72)}
+      <div style="font-size:20px;font-weight:700;margin-top:12px">${mpEsc(oa.name)}${view.verified ? ' <span style="font-size:12px;color:#07c160;border:1px solid #07c160;border-radius:3px;padding:1px 5px;vertical-align:2px">企业认证</span>' : ''}</div>
+      <div style="font-size:13px;color:#999;margin-top:6px">简信号：${mpEsc(oa.wxid)} · ${mpEsc(view.typeLabel)} · ${mpEsc(oa.category)}</div>
+      <div style="font-size:14px;color:#666;margin-top:10px;line-height:1.6">${mpEsc(oa.intro || '')}</div>
+      <div style="margin-top:16px">
+        <button id="followBtn" onclick="follow()" style="background:#07c160;color:#fff;border:0;border-radius:6px;padding:9px 34px;font-size:15px">关注</button>
+        <span style="font-size:13px;color:#999;margin-left:12px"><span id="followerCount">${view.followers}</span> 人关注</span>
+      </div>
+    </div>
+    <div style="font-size:15px;font-weight:600;margin:20px 2px 4px">历史文章</div>
+    ${artList}
+    <div style="text-align:center;font-size:12px;color:#bbb;margin-top:26px">简信公众平台 · jianim.com</div>
+  </div>
+  ${menus ? `<div style="position:fixed;left:0;right:0;bottom:0;background:#f7f7f7;border-top:1px solid #e0e0e0;display:flex;max-width:680px;margin:0 auto">${menus}</div>` : ''}
+  <script>
+    function toggleSub(i){var el=document.getElementById('submenu-'+i);var open=el.style.display==='block';document.querySelectorAll('[id^="submenu-"]').forEach(function(x){x.style.display='none'});el.style.display=open?'none':'block';}
+    var followed=localStorage.getItem('jx_follow_${oa.id}');
+    if(followed){var b=document.getElementById('followBtn');b.textContent='已关注';b.style.background='#e8e8e8';b.style.color='#888';}
+    function follow(){
+      if(localStorage.getItem('jx_follow_${oa.id}'))return;
+      fetch('/api/mp/oa/${oa.id}/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+        .then(function(r){return r.json()}).then(function(j){
+          if(j.ok){localStorage.setItem('jx_follow_${oa.id}','1');document.getElementById('followerCount').textContent=j.data.followers;
+            var b=document.getElementById('followBtn');b.textContent='已关注';b.style.background='#e8e8e8';b.style.color='#888';}
+        });
+    }
+  </script>`));
+});
+app.get('/mp/article/:id', (req, res) => {
+  const a = db.articles.find((x) => String(x.id) === req.params.id);
+  if (!a || !mpArticleVisible(a)) {
+    return res.status(404).send(mpPageShell('文章不存在', '<div style="max-width:640px;margin:80px auto;text-align:center;color:#888">文章不存在或尚未发布</div>'));
+  }
+  const oa = db.officialAccounts.find((o) => o.id === a.oaId);
+  if (!oa || oa.status !== 'active') {
+    return res.status(404).send(mpPageShell('文章不存在', '<div style="max-width:640px;margin:80px auto;text-align:center;color:#888">文章不存在</div>'));
+  }
+  const view = articleView(a);
+  const commentsOn = !(oa.settings && oa.settings.commentsEnabled === false) && a.commentsEnabled !== false;
+  res.send(mpPageShell(a.title + ' - ' + oa.name, `
+  <div style="max-width:677px;margin:0 auto;background:#fff;min-height:100vh;padding:28px 22px 60px;box-sizing:border-box">
+    <h1 style="font-size:24px;line-height:1.4;margin:0 0 14px;color:#222">${mpEsc(a.title)}</h1>
+    <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:#999;margin-bottom:8px">
+      <a href="/mp/oa/${oa.id}" style="display:flex;align-items:center;gap:8px;color:#576b95;font-weight:600">${mpAvatarHTML(oa, 30)}${mpEsc(oa.name)}</a>
+      ${a.author ? `<span>${mpEsc(a.author)}</span>` : ''}
+      <span>${a.publishedAt.slice(0, 10)}</span>
+      <button id="followBtn" onclick="follow()" style="margin-left:auto;background:#07c160;color:#fff;border:0;border-radius:5px;padding:6px 18px;font-size:14px">关注</button>
+    </div>
+    ${a.coverUrl ? `<img src="${mpEsc(a.coverUrl)}" alt="" style="width:100%;border-radius:8px;margin:14px 0 4px">` : ''}
+    <div style="margin-top:10px">${mpRenderContent(a.content)}</div>
+    ${a.sourceUrl ? `<div style="margin-top:22px"><a href="${mpEsc(a.sourceUrl)}" target="_blank" rel="noopener">阅读原文</a></div>` : ''}
+    <div style="display:flex;align-items:center;gap:18px;margin-top:30px;padding-top:18px;border-top:1px solid #f0f0f0;font-size:14px;color:#999">
+      <span>阅读 ${view.reads}</span>
+      <button id="likeBtn" onclick="like()" style="border:1px solid #e0e0e0;background:#fff;border-radius:16px;padding:5px 16px;font-size:14px;color:#666">👍 <span id="likeCount">${view.likeCount}</span></button>
+      <span>分享 ${view.shares}</span>
+    </div>
+    ${commentsOn ? `
+    <div style="margin-top:34px">
+      <div style="font-size:16px;font-weight:600;margin-bottom:14px">留言</div>
+      <div id="commentList" style="font-size:14px;color:#999">加载中…</div>
+      <div style="margin-top:20px;background:#f7f7f7;border-radius:10px;padding:16px">
+        <input id="cNick" placeholder="你的昵称" maxlength="20" style="width:100%;box-sizing:border-box;border:1px solid #e0e0e0;border-radius:6px;padding:9px 12px;font-size:14px;margin-bottom:10px">
+        <textarea id="cContent" placeholder="写留言…" maxlength="300" rows="3" style="width:100%;box-sizing:border-box;border:1px solid #e0e0e0;border-radius:6px;padding:9px 12px;font-size:14px;resize:vertical"></textarea>
+        <div style="text-align:right;margin-top:10px"><button onclick="postComment()" style="background:#07c160;color:#fff;border:0;border-radius:6px;padding:8px 26px;font-size:14px">发表留言</button></div>
+        <div id="cMsg" style="font-size:13px;color:#07c160;margin-top:8px"></div>
+      </div>
+    </div>` : ''}
+    <div style="text-align:center;font-size:12px;color:#bbb;margin-top:40px">简信公众平台 · jianim.com</div>
+  </div>
+  <script>
+    function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    var followed=localStorage.getItem('jx_follow_${oa.id}');
+    if(followed){var b=document.getElementById('followBtn');b.textContent='已关注';b.style.background='#e8e8e8';b.style.color='#888';}
+    function follow(){
+      if(localStorage.getItem('jx_follow_${oa.id}'))return;
+      fetch('/api/mp/oa/${oa.id}/follow',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+        .then(function(r){return r.json()}).then(function(j){
+          if(j.ok){localStorage.setItem('jx_follow_${oa.id}','1');var b=document.getElementById('followBtn');b.textContent='已关注';b.style.background='#e8e8e8';b.style.color='#888';}
+        });
+    }
+    function like(){
+      if(localStorage.getItem('jx_like_${a.id}'))return;
+      fetch('/api/mp/articles/${a.id}/like',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+        .then(function(r){return r.json()}).then(function(j){
+          if(j.ok){localStorage.setItem('jx_like_${a.id}','1');document.getElementById('likeCount').textContent=j.data.likeCount;
+            document.getElementById('likeBtn').style.color='#07c160';document.getElementById('likeBtn').style.borderColor='#07c160';}
+        });
+    }
+    ${commentsOn ? `
+    function loadComments(){
+      fetch('/api/mp/articles/${a.id}/comments').then(function(r){return r.json()}).then(function(j){
+        var el=document.getElementById('commentList');
+        if(!j.ok||!j.data.length){el.innerHTML='暂无精选留言，来写第一条吧';return;}
+        el.innerHTML=j.data.map(function(c){
+          return '<div style="padding:12px 0;border-bottom:1px solid #f5f5f5;color:#333">'
+            +'<div style="font-size:13px;color:#576b95;font-weight:600">'+esc(c.nickname)+(c.featured?' <span style="color:#fa9d3b;font-weight:400">精选</span>':'')+'<span style="color:#bbb;font-weight:400;margin-left:8px">'+esc((c.createdAt||'').slice(0,10))+'</span></div>'
+            +'<div style="margin-top:5px;line-height:1.65">'+esc(c.content)+'</div>'
+            +(c.reply?'<div style="margin-top:8px;background:#f7f7f7;border-radius:6px;padding:9px 12px;font-size:13px;color:#666">作者回复：'+esc(c.reply)+'</div>':'')
+            +'</div>';
+        }).join('');
+      });
+    }
+    loadComments();
+    function postComment(){
+      var nick=document.getElementById('cNick').value.trim();
+      var content=document.getElementById('cContent').value.trim();
+      var msg=document.getElementById('cMsg');
+      if(!nick){msg.style.color='#e64340';msg.textContent='请填写昵称';return;}
+      if(!content){msg.style.color='#e64340';msg.textContent='请填写留言内容';return;}
+      fetch('/api/mp/articles/${a.id}/comments',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:nick,content:content})})
+        .then(function(r){return r.json()}).then(function(j){
+          if(j.ok){msg.style.color='#07c160';msg.textContent=j.data.message;document.getElementById('cContent').value='';}
+          else{msg.style.color='#e64340';msg.textContent=j.error||'发表失败';}
+        });
+    }` : ''}
+  </script>`));
+});
+
+// ---- 公众号：平台管理 ----
+app.get('/api/admin/mp/overview', requireAuth, (req, res) => {
+  res.json({
+    ok: true,
+    data: {
+      accounts: db.officialAccounts.length,
+      pendingAccounts: db.officialAccounts.filter((o) => o.status === 'pending').length,
+      activeAccounts: db.officialAccounts.filter((o) => o.status === 'active').length,
+      articles: db.articles.length,
+      pendingArticles: db.articles.filter((a) => a.status === 'pending').length,
+      publishedArticles: db.articles.filter((a) => mpArticleVisible(a)).length,
+      totalFollowers: db.officialAccounts.reduce((s, o) => s + mpTotalFollowers(o), 0),
+      totalReads: db.articles.reduce((s, a) => s + mpArticleReads(a, db.officialAccounts.find((o) => o.id === a.oaId)), 0),
+      comments: db.articleComments.length,
+      broadcasts: db.mpBroadcasts.length,
+    },
+  });
+});
+app.get('/api/admin/mp/accounts', requireAuth, (req, res) => {
+  const order = { pending: 0, active: 1, rejected: 2, disabled: 3 };
+  const list = db.officialAccounts.slice()
+    .sort((a, b) => (order[a.status] - order[b.status]) || b.id - a.id)
+    .map((oa) => {
+      const acct = db.adAccounts.find((a) => a.id === oa.accountId);
+      return { ...oaView(oa), accountEmail: acct ? acct.email : '', accountCompany: acct ? acct.company : '' };
+    });
+  res.json({ ok: true, data: list });
+});
+app.post('/api/admin/mp/accounts/:id/review', requireAuth, (req, res) => {
+  const oa = db.officialAccounts.find((o) => String(o.id) === req.params.id);
+  if (!oa) return adErr(res, 404, '公众号不存在');
+  const b = req.body || {};
+  if (b.action === 'disable') { oa.status = 'disabled'; oa.reviewNote = String(b.note || '已被平台停用').slice(0, 200); }
+  else if (b.action === 'enable') { oa.status = 'active'; oa.reviewNote = ''; }
+  else if (b.approve) {
+    oa.status = 'active';
+    oa.reviewNote = '';
+    if (!oa.approvedAt) {
+      oa.approvedAt = new Date().toISOString();
+      oa.seedFollowers = 800 + Math.floor(seededRand('mpseed' + oa.id) * 4200);
+    }
+  } else {
+    oa.status = 'rejected';
+    oa.reviewNote = String(b.note || '资料不符合开通规范').slice(0, 200);
+  }
+  oa.updatedAt = new Date().toISOString();
+  saveDb(db);
+  res.json({ ok: true, data: oaView(oa) });
+});
+app.get('/api/admin/mp/articles', requireAuth, (req, res) => {
+  const order = { pending: 0, published: 1, draft: 2, rejected: 3, offline: 4 };
+  const list = db.articles.slice()
+    .sort((a, b) => (order[a.status] - order[b.status]) || b.id - a.id)
+    .map((a) => {
+      const acct = db.adAccounts.find((x) => x.id === a.accountId);
+      return { ...articleView(a), accountEmail: acct ? acct.email : '' };
+    });
+  res.json({ ok: true, data: list });
+});
+app.post('/api/admin/mp/articles/:id/review', requireAuth, (req, res) => {
+  const a = db.articles.find((x) => String(x.id) === req.params.id);
+  if (!a) return adErr(res, 404, '文章不存在');
+  const b = req.body || {};
+  if (b.action === 'offline') {
+    a.status = 'offline';
+    a.reviewNote = String(b.note || '已被平台下线').slice(0, 200);
+  } else if (b.approve) {
+    a.status = 'published';
+    a.reviewNote = '';
+    const sched = a.scheduledAt ? new Date(a.scheduledAt) : null;
+    a.publishedAt = (sched && sched > new Date()) ? sched.toISOString() : new Date().toISOString();
+  } else {
+    a.status = 'rejected';
+    a.reviewNote = String(b.note || '内容不符合发布规范').slice(0, 200);
+  }
+  a.updatedAt = new Date().toISOString();
+  saveDb(db);
+  res.json({ ok: true, data: articleView(a) });
+});
+
 // ---- 管理后台通用 CRUD ----
 const COLLECTIONS = ['platforms', 'releases', 'products', 'extras', 'pages', 'faqs'];
 function coll(name) {
@@ -894,11 +1862,12 @@ app.post('/api/admin/:collection/:id/move', requireAuth, (req, res) => {
 
 // ---- 页面 ----
 app.get('/', (req, res) => {
-  res.send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>简信 JianXin API</title><style>body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:720px;margin:60px auto;padding:0 20px;color:#222}h1{color:#07c160}a{color:#07c160}code{background:#f2f2f2;padding:2px 6px;border-radius:4px}</style></head><body><h1>简信 JianXin API</h1><p>简信（jianim.com）公开 API 与管理后台服务。官网：<a href="https://jianxin.onrender.com/">jianxin.onrender.com</a></p><ul><li><a href="/api/docs">接口文档 /api/docs</a></li><li><a href="/api/health">健康检查 /api/health</a></li><li><a href="/api/home">首页数据 /api/home</a></li><li><a href="/admin">管理后台 /admin</a></li><li><a href="/ads/advertiser">广告主后台 /ads/advertiser</a></li><li><a href="/ads/publisher">流量主后台 /ads/publisher</a></li></ul><p>管理后台：<a href="/admin">/admin</a>（密码在 Render 环境变量 ADMIN_PASSWORD 中设置）。</p></body></html>`);
+  res.send(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>简信 JianXin API</title><style>body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:720px;margin:60px auto;padding:0 20px;color:#222}h1{color:#07c160}a{color:#07c160}code{background:#f2f2f2;padding:2px 6px;border-radius:4px}</style></head><body><h1>简信 JianXin API</h1><p>简信（jianim.com）公开 API 与管理后台服务。官网：<a href="https://jianxin.onrender.com/">jianxin.onrender.com</a></p><ul><li><a href="/api/docs">接口文档 /api/docs</a></li><li><a href="/api/health">健康检查 /api/health</a></li><li><a href="/api/home">首页数据 /api/home</a></li><li><a href="/admin">管理后台 /admin</a></li><li><a href="/ads/advertiser">广告主后台 /ads/advertiser</a></li><li><a href="/ads/publisher">流量主后台 /ads/publisher</a></li><li><a href="/mp/console">公众平台后台 /mp/console</a></li></ul><p>管理后台：<a href="/admin">/admin</a>（密码在 Render 环境变量 ADMIN_PASSWORD 中设置）。</p></body></html>`);
 });
 app.get(['/admin', '/admin/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 app.get(['/ads/advertiser', '/ads/advertiser/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'advertiser.html')));
 app.get(['/ads/publisher', '/ads/publisher/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'publisher.html')));
+app.get(['/mp/console', '/mp/console/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'mp.html')));
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`jianxin-admin listening on ${PORT}`));
