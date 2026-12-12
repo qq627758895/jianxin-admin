@@ -111,6 +111,7 @@ app.get('/api/docs', (req, res) => {
     { method: 'GET', path: '/api/faqs', desc: '已发布常见问题' },
     { method: 'POST', path: '/api/ads/register', desc: '广告账户注册（广告主/流量主共用）' },
     { method: 'POST', path: '/api/ads/login', desc: '广告账户登录，返回 Bearer token' },
+    { method: 'POST', path: '/api/ads/certification', desc: '提交企业认证（广告主投放前置条件）' },
     { method: 'GET', path: '/api/ads/campaigns', desc: '我的广告计划（需广告账户 token）' },
     { method: 'POST', path: '/api/ads/campaigns', desc: '新建广告计划（待平台审核）' },
     { method: 'GET', path: '/api/ads/placements', desc: '我的广告位（流量主，需广告账户 token）' },
@@ -256,6 +257,7 @@ const AD_OBJECTIVES = { brand: '品牌推广', conversion: '效果转化', leads
 const AD_REGIONS = ['北京', '上海', '广州', '深圳', '杭州', '成都', '武汉', '西安', '南京', '重庆', '天津', '苏州', '长沙', '郑州', '青岛', '其他地区'];
 const AD_INTERESTS = ['电商购物', '游戏', '教育培训', '金融理财', '汽车', '房产家居', '旅游出行', '餐饮美食', '健康养生', '数码科技', '时尚美妆', '母婴亲子'];
 const PUB_CATEGORIES = ['资讯阅读', '工具效率', '游戏娱乐', '电商零售', '教育学习', '生活服务', '社交社区', '影音娱乐', '其他'];
+const AD_INDUSTRIES = ['电商零售', '游戏', '教育培训', '金融', '汽车', '房产家居', '旅游出行', '餐饮美食', '健康医疗', '数码科技', '时尚美妆', '母婴亲子', '本地生活', '其他'];
 
 db.adAccounts = db.adAccounts || [];
 db.adCampaigns = db.adCampaigns || [];
@@ -388,6 +390,7 @@ function publicAccount(a) {
   const earnings = accountEarnings(a.id);
   return {
     ...rest,
+    cert: a.cert || { status: 'none' },
     spent,
     available: round2(Math.max(0, (a.balance || 0) - spent)),
     earnings,
@@ -481,12 +484,43 @@ app.get('/api/ads/transactions', requireAdAuth, (req, res) => {
   const list = db.adTransactions.filter((t) => t.accountId === req.adAccount.id).slice(0, 100);
   res.json({ ok: true, data: list });
 });
+// ---- 企业认证（广告主投放前置条件）----
+app.get('/api/ads/certification', requireAdAuth, (req, res) => {
+  res.json({ ok: true, data: req.adAccount.cert || { status: 'none' } });
+});
+app.post('/api/ads/certification', requireAdAuth, (req, res) => {
+  const acct = req.adAccount;
+  if (acct.cert && acct.cert.status === 'verified') {
+    return adErr(res, 400, '已完成企业认证，如需变更认证主体请联系平台');
+  }
+  const b = req.body || {};
+  const companyName = String(b.companyName || '').trim();
+  const creditCode = String(b.creditCode || '').trim().toUpperCase();
+  const legalPerson = String(b.legalPerson || '').trim();
+  const industry = String(b.industry || '').trim();
+  const licenseUrl = String(b.licenseUrl || '').trim();
+  if (!companyName) return adErr(res, 400, '请填写企业名称（与营业执照一致）');
+  if (!/^[0-9A-Z]{18}$/.test(creditCode)) return adErr(res, 400, '统一社会信用代码应为 18 位数字或大写字母');
+  if (!legalPerson) return adErr(res, 400, '请填写法定代表人');
+  if (!AD_INDUSTRIES.includes(industry)) return adErr(res, 400, '请选择行业类目');
+  if (licenseUrl && !/^https?:\/\//i.test(licenseUrl)) return adErr(res, 400, '营业执照图片链接需以 http:// 或 https:// 开头');
+  const dup = db.adAccounts.find((a) => a.id !== acct.id && a.cert && a.cert.creditCode === creditCode && a.cert.status === 'verified');
+  if (dup) return adErr(res, 409, '该统一社会信用代码已被其他账户认证');
+  acct.cert = {
+    status: 'pending', companyName, creditCode, legalPerson, industry, licenseUrl,
+    contactName: String(b.contactName || acct.contact || '').trim(),
+    contactPhone: String(b.contactPhone || acct.phone || '').trim(),
+    note: '', submittedAt: new Date().toISOString(), reviewedAt: null,
+  };
+  saveDb(db);
+  res.json({ ok: true, data: acct.cert });
+});
 app.get('/api/ads/meta', (req, res) => {
   res.json({ ok: true, data: {
     placements: Object.entries(AD_PLACEMENTS).map(([key, v]) => ({ key, label: v.label, cpm: v.cpm })),
     objectives: Object.entries(AD_OBJECTIVES).map(([key, label]) => ({ key, label })),
     pubTypes: Object.entries(PUB_TYPES).map(([key, v]) => ({ key, label: v.label, ecpm: v.ecpm })),
-    regions: AD_REGIONS, interests: AD_INTERESTS, pubCategories: PUB_CATEGORIES,
+    regions: AD_REGIONS, interests: AD_INTERESTS, pubCategories: PUB_CATEGORIES, industries: AD_INDUSTRIES,
   } });
 });
 
@@ -544,6 +578,9 @@ app.get('/api/ads/campaigns', requireAdAuth, (req, res) => {
   res.json({ ok: true, data: list });
 });
 app.post('/api/ads/campaigns', requireAdAuth, (req, res) => {
+  if (!req.adAccount.cert || req.adAccount.cert.status !== 'verified') {
+    return res.status(403).json({ ok: false, code: 'cert_required', error: '请先完成企业认证后再创建广告计划' });
+  }
   const c = sanitizeCampaign(req.body || {}, {
     id: nextId(db.adCampaigns), accountId: req.adAccount.id,
     placement: 'moments', objective: 'brand', dailyBudget: 100, totalBudget: 0,
@@ -718,6 +755,7 @@ app.get('/api/admin/ads/overview', requireAuth, (req, res) => {
     placements: db.adPlacements.length,
     pendingPlacements: db.adPlacements.filter((p) => p.status === 'pending').length,
     activePlacements: db.adPlacements.filter((p) => p.status === 'active').length,
+    pendingCertifications: db.adAccounts.filter((a) => a.cert && a.cert.status === 'pending').length,
     totalSpend, totalRevenue,
   } });
 });
@@ -728,6 +766,24 @@ app.post('/api/admin/ads/accounts/:id/status', requireAuth, (req, res) => {
   const a = db.adAccounts.find((x) => String(x.id) === req.params.id);
   if (!a) return adErr(res, 404, '账户不存在');
   a.status = req.body && req.body.status === 'disabled' ? 'disabled' : 'active';
+  saveDb(db);
+  res.json({ ok: true, data: publicAccount(a) });
+});
+app.get('/api/admin/ads/certifications', requireAuth, (req, res) => {
+  const rank = { pending: 0, rejected: 1, verified: 2 };
+  const list = db.adAccounts
+    .filter((a) => a.cert && a.cert.status && a.cert.status !== 'none')
+    .sort((x, y) => (rank[x.cert.status] ?? 9) - (rank[y.cert.status] ?? 9) || y.id - x.id)
+    .map((a) => ({ accountId: a.id, email: a.email, company: a.company, cert: a.cert }));
+  res.json({ ok: true, data: list });
+});
+app.post('/api/admin/ads/accounts/:id/certification/review', requireAuth, (req, res) => {
+  const a = db.adAccounts.find((x) => String(x.id) === req.params.id);
+  if (!a) return adErr(res, 404, '账户不存在');
+  if (!a.cert || a.cert.status === 'none') return adErr(res, 400, '该账户尚未提交企业认证');
+  if (req.body && req.body.approve) { a.cert.status = 'verified'; a.cert.note = ''; }
+  else { a.cert.status = 'rejected'; a.cert.note = String((req.body && req.body.note) || '认证资料不符合要求').slice(0, 200); }
+  a.cert.reviewedAt = new Date().toISOString();
   saveDb(db);
   res.json({ ok: true, data: publicAccount(a) });
 });
