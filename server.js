@@ -122,6 +122,10 @@ app.get('/api/docs', (req, res) => {
     { method: 'POST', path: '/api/mp/articles', desc: '新建文章草稿/提交审核' },
     { method: 'GET', path: '/mp/oa/:id', desc: '公众号公开主页' },
     { method: 'GET', path: '/mp/article/:id', desc: '文章公开阅读页' },
+    { method: 'GET', path: '/api/ads/serve', desc: 'SDK 广告下发（placementId + format，test 为联调位）' },
+    { method: 'POST', path: '/api/ads/track', desc: 'SDK 事件追踪（impression/click/close/reward）' },
+    { method: 'GET', path: '/sdk/jianxin-ads.js', desc: '简信广告 JS SDK' },
+    { method: 'GET', path: '/sdk/docs', desc: '广告 SDK 接入文档' },
     { method: 'GET', path: '/api/docs', desc: '本接口文档' },
   ];
   logApi('/api/docs', 200, null);
@@ -536,7 +540,8 @@ function campaignView(c) {
   const s30 = campaignStats(c, 30).totals;
   return { ...c, placementLabel: (AD_PLACEMENTS[c.placement] || {}).label || c.placement,
            objectiveLabel: AD_OBJECTIVES[c.objective] || c.objective,
-           stats7: s7, stats30: s30 };
+           stats7: s7, stats30: s30,
+           sdk: adSdkCounts((e) => e.campaignId === c.id) };
 }
 function sanitizeCampaign(b, existing) {
   const c = existing || {};
@@ -667,7 +672,7 @@ app.get('/api/ads/advertiser/overview', requireAdAuth, (req, res) => {
 function placementView(pl) {
   const s7 = placementStats(pl, 7).totals;
   const s30 = placementStats(pl, 30).totals;
-  return { ...pl, typeLabel: (PUB_TYPES[pl.type] || {}).label || pl.type, stats7: s7, stats30: s30 };
+  return { ...pl, typeLabel: (PUB_TYPES[pl.type] || {}).label || pl.type, stats7: s7, stats30: s30, sdk: adSdkCounts((e) => e.placementId === pl.id) };
 }
 function sanitizePlacement(b, existing) {
   const p = existing || {};
@@ -747,6 +752,103 @@ app.get('/api/ads/publisher/overview', requireAdAuth, (req, res) => {
     pendingCount: mine.filter((p) => p.status === 'pending').length,
     todayRevenue: daily.length ? daily[daily.length - 1].revenue : 0,
   } });
+});
+
+// ---- 广告 SDK：下发与追踪 ----
+// 流量主在网站/应用中嵌入 SDK（/sdk/jianxin-ads.js），按广告位 ID 请求广告；
+// 平台从投放中的广告计划中选取创意下发，曝光/点击/关闭/奖励事件真实记录。
+// 无可投放计划时下发平台自有推广（house ad）。placementId=test 为联调测试位。
+db.adEvents = db.adEvents || []; // {id, placementId, campaignId, event, time}
+const adServeTokens = new Map(); // token -> {placementId, campaignId, format, createdAt, impressed, clicked}
+const AD_HOUSE = {
+  title: '简信广告 · 让好产品被看见',
+  desc: '朋友圈、公众号、小程序多版位投放，新账户送 ¥10,000 体验金',
+  imageUrl: '',
+  landingUrl: 'https://jianim.com/ad/',
+};
+function adSdkCounts(filterFn) {
+  let impressions = 0, clicks = 0;
+  for (const e of db.adEvents) {
+    if (!filterFn(e)) continue;
+    if (e.event === 'impression') impressions++;
+    else if (e.event === 'click') clicks++;
+  }
+  return { impressions, clicks };
+}
+app.get('/api/ads/serve', (req, res) => {
+  const placementId = String(req.query.placementId || '');
+  const format = String(req.query.format || '');
+  if (!PUB_TYPES[format]) {
+    return res.status(400).json({ ok: false, code: 'FORMAT_INVALID', error: '广告形式不正确' });
+  }
+  let placement = null;
+  if (placementId !== 'test') {
+    placement = db.adPlacements.find((p) => String(p.id) === placementId);
+    if (!placement) return res.status(404).json({ ok: false, code: 'PLACEMENT_NOT_FOUND', error: '广告位不存在' });
+    if (placement.status !== 'active') return res.status(403).json({ ok: false, code: 'PLACEMENT_INACTIVE', error: '广告位尚未启用（待审核或已下线）' });
+    if (placement.type !== format) {
+      return res.status(400).json({ ok: false, code: 'FORMAT_MISMATCH', error: '广告形式与广告位类型不一致，该广告位为' + PUB_TYPES[placement.type].label });
+    }
+  }
+  // 选取投放中的计划：状态 active、在投放期内；按日预算加权随机
+  const today = todayStr();
+  const candidates = db.adCampaigns.filter((c) =>
+    c.status === 'active' && c.creative && c.creative.title &&
+    (!c.startDate || c.startDate <= today) && (!c.endDate || c.endDate >= today));
+  let campaign = null;
+  if (candidates.length) {
+    const totalWeight = candidates.reduce((s, c) => s + Math.max(10, Number(c.dailyBudget) || 10), 0);
+    let r = Math.random() * totalWeight;
+    for (const c of candidates) {
+      r -= Math.max(10, Number(c.dailyBudget) || 10);
+      if (r <= 0) { campaign = c; break; }
+    }
+    if (!campaign) campaign = candidates[candidates.length - 1];
+  }
+  const creative = campaign ? {
+    title: campaign.creative.title || '',
+    desc: campaign.creative.desc || '',
+    imageUrl: campaign.creative.imageUrl || '',
+    landingUrl: campaign.creative.landingUrl || 'https://jianim.com/',
+  } : { ...AD_HOUSE };
+  const token = crypto.randomBytes(16).toString('hex');
+  adServeTokens.set(token, {
+    placementId: placement ? placement.id : 'test',
+    campaignId: campaign ? campaign.id : null,
+    format, createdAt: Date.now(), impressed: false, clicked: false,
+  });
+  // 清理过期 token（1 小时）
+  if (adServeTokens.size > 500) {
+    const cutoff = Date.now() - 3600 * 1000;
+    for (const [k, v] of adServeTokens) if (v.createdAt < cutoff) adServeTokens.delete(k);
+  }
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    ok: true,
+    data: {
+      token, format, placementId: placement ? placement.id : 'test',
+      campaignId: campaign ? campaign.id : null, house: !campaign, creative,
+      rewardSeconds: format === 'rewarded' ? 5 : undefined,
+    },
+  });
+});
+app.post('/api/ads/track', (req, res) => {
+  const b = req.body || {};
+  const rec = adServeTokens.get(String(b.token || ''));
+  const event = String(b.event || '');
+  if (!rec) return res.status(404).json({ ok: false, code: 'TOKEN_INVALID', error: '广告令牌无效或已过期' });
+  if (!['impression', 'click', 'close', 'reward'].includes(event)) {
+    return res.status(400).json({ ok: false, error: '事件类型不正确' });
+  }
+  if (event === 'impression') { if (rec.impressed) return res.json({ ok: true, data: { deduped: true } }); rec.impressed = true; }
+  if (event === 'click') { if (rec.clicked) return res.json({ ok: true, data: { deduped: true } }); rec.clicked = true; }
+  db.adEvents.push({
+    id: nextId(db.adEvents), placementId: rec.placementId, campaignId: rec.campaignId,
+    event, time: new Date().toISOString(),
+  });
+  if (db.adEvents.length > 5000) db.adEvents = db.adEvents.slice(-5000);
+  saveDb(db);
+  res.json({ ok: true, data: { recorded: true } });
 });
 
 // ---- 平台管理：广告审核与总览（沿用管理后台鉴权）----
@@ -1868,6 +1970,12 @@ app.get(['/admin', '/admin/'], (req, res) => res.sendFile(path.join(__dirname, '
 app.get(['/ads/advertiser', '/ads/advertiser/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'advertiser.html')));
 app.get(['/ads/publisher', '/ads/publisher/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'publisher.html')));
 app.get(['/mp/console', '/mp/console/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'mp.html')));
+app.get('/sdk/jianxin-ads.js', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.sendFile(path.join(__dirname, 'public', 'sdk', 'jianxin-ads.js'));
+});
+app.get(['/sdk/demo', '/sdk/demo/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'sdk', 'demo.html')));
+app.get(['/sdk/docs', '/sdk/docs/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'sdk', 'docs.html')));
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`jianxin-admin listening on ${PORT}`));
