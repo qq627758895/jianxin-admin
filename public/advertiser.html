@@ -53,6 +53,7 @@ th{color:#666;background:#fafafa}
 .login-switch{text-align:center;margin-top:16px;font-size:14px;color:#666}
 .login-switch button{background:none;border:0;color:#07c160;cursor:pointer;font-size:14px;padding:0;font-family:inherit}
 .notice-amber{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:14px}
+.notice-red{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:14px}
 .empty{text-align:center;padding:36px 16px;color:#888}
 .empty .btn{margin-top:14px}
 .row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -287,6 +288,7 @@ function logout(silent) {
 /* ---------- 应用外壳 ---------- */
 var SECTIONS = [
   { key: 'overview', label: '概览' },
+  { key: 'cert', label: '企业认证' },
   { key: 'campaigns', label: '广告计划' },
   { key: 'report', label: '数据报表' },
   { key: 'funds', label: '账户资金' },
@@ -324,6 +326,7 @@ function showSection(key) {
     b.classList.toggle('active', b.getAttribute('data-section') === key);
   });
   if (key === 'overview') renderOverview();
+  else if (key === 'cert') renderCert();
   else if (key === 'campaigns') renderCampaigns();
   else if (key === 'report') renderReport();
   else if (key === 'funds') renderFunds();
@@ -409,6 +412,16 @@ function drawOverview() {
   var account = ov.account || state.account || {};
   var totals = ov.totals || {};
   var html = '<h2>概览</h2>';
+  var cert = account.cert || { status: 'none' };
+  if (cert.status === 'none') {
+    html += '<div class="notice-amber">尚未完成企业认证。广告主需完成企业认证后才能创建广告计划。'
+      + ' <button class="btn sm" id="ov-cert">去认证</button></div>';
+  } else if (cert.status === 'pending') {
+    html += '<div class="notice-amber">企业认证审核中，平台审核通过后即可创建广告计划。</div>';
+  } else if (cert.status === 'rejected') {
+    html += '<div class="notice-red">企业认证未通过' + (cert.note ? '：' + esc(cert.note) : '') + '。请修改资料后重新提交。'
+      + ' <button class="btn sm" id="ov-cert">重新提交</button></div>';
+  }
   if (num(ov.pendingCount) > 0) {
     html += '<div class="notice-amber">有 ' + fmtInt(ov.pendingCount) + ' 个广告计划待平台审核，通过后开始投放</div>';
   }
@@ -444,9 +457,105 @@ function drawOverview() {
   }
   html += '</div>';
   mainEl().innerHTML = html;
-  document.getElementById('ov-new').addEventListener('click', function () { openEditor(null); });
+  document.getElementById('ov-new').addEventListener('click', newCampaign);
   var emptyBtn = document.getElementById('ov-new-empty');
-  if (emptyBtn) emptyBtn.addEventListener('click', function () { openEditor(null); });
+  if (emptyBtn) emptyBtn.addEventListener('click', newCampaign);
+  var certBtn = document.getElementById('ov-cert');
+  if (certBtn) certBtn.addEventListener('click', function () { showSection('cert'); });
+}
+
+
+/* ---------- 企业认证 ---------- */
+function certStatusBadge(status) {
+  var map = {
+    none: ['未认证', 'paused'], pending: ['审核中', 'pending'],
+    verified: ['已认证', ''], rejected: ['认证未通过', 'rejected']
+  };
+  var m = map[status] || map.none;
+  return '<span class="badge' + (m[1] ? ' ' + m[1] : '') + '">' + m[0] + '</span>';
+}
+function newCampaign() {
+  refreshAccount().then(function (account) {
+    var cert = account.cert || { status: 'none' };
+    if (cert.status !== 'verified') {
+      toast(cert.status === 'pending' ? '企业认证审核中，通过后即可创建广告计划' : '请先完成企业认证后再创建广告计划');
+      showSection('cert');
+      return;
+    }
+    openEditor(null);
+  }).catch(handleErr);
+}
+function renderCert() {
+  mainEl().innerHTML = loadingHTML();
+  Promise.all([api('/api/ads/certification'), loadMeta(), refreshAccount()]).then(function (results) {
+    if (state.section !== 'cert') return;
+    drawCert(results[0] || { status: 'none' });
+  }).catch(handleErr);
+}
+function drawCert(cert) {
+  var industries = (state.meta && state.meta.industries) || [];
+  var account = state.account || {};
+  var html = '<h2>企业认证 ' + certStatusBadge(cert.status) + '</h2>';
+  html += '<div class="card"><p style="margin:0;font-size:14px;line-height:1.7">'
+    + '广告主需完成企业认证后才能创建广告计划。请填写与营业执照一致的企业信息，平台审核通过后即可投放。'
+    + '认证主体将作为广告投放的责任主体展示。'
+    + (cert.status === 'verified' ? '如需变更认证主体，请联系平台。' : '')
+    + '</p></div>';
+  if (cert.status === 'rejected') {
+    html += '<div class="notice-red">认证未通过' + (cert.note ? '：' + esc(cert.note) : '') + '。请修改资料后重新提交。</div>';
+  } else if (cert.status === 'pending') {
+    html += '<div class="notice-amber">认证资料已提交，平台审核中。审核通过后即可创建广告计划；如资料有误，可修改后重新提交。</div>';
+  }
+  if (cert.status === 'verified') {
+    html += '<div class="card"><h3>认证信息</h3><div class="table-wrap"><table><tbody>'
+      + '<tr><th style="width:180px">企业名称</th><td>' + esc(cert.companyName || '—') + '</td></tr>'
+      + '<tr><th>统一社会信用代码</th><td>' + esc(cert.creditCode || '—') + '</td></tr>'
+      + '<tr><th>法定代表人</th><td>' + esc(cert.legalPerson || '—') + '</td></tr>'
+      + '<tr><th>行业类目</th><td>' + esc(cert.industry || '—') + '</td></tr>'
+      + '<tr><th>营业执照</th><td>' + (cert.licenseUrl ? '<a href="' + esc(cert.licenseUrl) + '" target="_blank" rel="noopener">查看图片</a>' : '—') + '</td></tr>'
+      + '<tr><th>联系人</th><td>' + esc(cert.contactName || '—') + (cert.contactPhone ? '（' + esc(cert.contactPhone) + '）' : '') + '</td></tr>'
+      + '</tbody></table></div>'
+      + '<p style="margin-top:14px"><button class="btn" id="cert-go-campaign">去创建广告计划</button></p></div>';
+    mainEl().innerHTML = html;
+    document.getElementById('cert-go-campaign').addEventListener('click', function () { showSection('campaigns'); });
+    return;
+  }
+  var indOptions = industries.map(function (ind) {
+    return '<option value="' + esc(ind) + '"' + (cert.industry === ind ? ' selected' : '') + '>' + esc(ind) + '</option>';
+  }).join('');
+  html += '<div class="card"><h3>' + (cert.status === 'pending' ? '认证资料（可修改后重新提交）' : '提交认证资料') + '</h3>'
+    + '<label>企业名称（与营业执照一致）</label><input id="cert-company" value="' + esc(cert.companyName || account.company || '') + '" placeholder="如：深圳市某某科技有限公司">'
+    + '<label>统一社会信用代码（18 位）</label><input id="cert-code" value="' + esc(cert.creditCode || '') + '" placeholder="如：91440300MA5XXXXXXX" maxlength="18" style="text-transform:uppercase">'
+    + '<label>法定代表人</label><input id="cert-legal" value="' + esc(cert.legalPerson || '') + '" placeholder="营业执照上的法定代表人姓名">'
+    + '<label>行业类目</label><select id="cert-industry">' + indOptions + '</select>'
+    + '<label>营业执照图片链接（选填）</label><input id="cert-license" value="' + esc(cert.licenseUrl || '') + '" placeholder="https:// 开头的图片地址">'
+    + '<label>联系人</label><input id="cert-contact" value="' + esc(cert.contactName || account.contact || '') + '">'
+    + '<label>联系电话</label><input id="cert-phone" value="' + esc(cert.contactPhone || account.phone || '') + '">'
+    + '<div style="margin-top:18px"><button class="btn" id="cert-submit">' + (cert.status === 'pending' ? '重新提交' : '提交认证') + '</button></div>'
+    + '</div>';
+  mainEl().innerHTML = html;
+  document.getElementById('cert-submit').addEventListener('click', submitCert);
+}
+function submitCert() {
+  var body = {
+    companyName: document.getElementById('cert-company').value.trim(),
+    creditCode: document.getElementById('cert-code').value.trim().toUpperCase(),
+    legalPerson: document.getElementById('cert-legal').value.trim(),
+    industry: document.getElementById('cert-industry').value,
+    licenseUrl: document.getElementById('cert-license').value.trim(),
+    contactName: document.getElementById('cert-contact').value.trim(),
+    contactPhone: document.getElementById('cert-phone').value.trim()
+  };
+  if (!body.companyName) return toast('请填写企业名称（与营业执照一致）');
+  if (!/^[0-9A-Z]{18}$/.test(body.creditCode)) return toast('统一社会信用代码应为 18 位数字或大写字母');
+  if (!body.legalPerson) return toast('请填写法定代表人');
+  if (body.licenseUrl && !/^https?:\/\//i.test(body.licenseUrl)) return toast('营业执照图片链接需以 http:// 或 https:// 开头');
+  api('/api/ads/certification', { method: 'POST', body: body }).then(function () {
+    toast('认证资料已提交，等待平台审核');
+    return refreshAccount();
+  }).then(function () {
+    if (state.section === 'cert') renderCert();
+  }).catch(handleErr);
 }
 
 /* ---------- 广告计划 ---------- */
@@ -500,9 +609,9 @@ function drawCampaigns() {
   }
   html += '</div>';
   mainEl().innerHTML = html;
-  document.getElementById('cp-new').addEventListener('click', function () { openEditor(null); });
+  document.getElementById('cp-new').addEventListener('click', newCampaign);
   var emptyBtn = document.getElementById('cp-new-empty');
-  if (emptyBtn) emptyBtn.addEventListener('click', function () { openEditor(null); });
+  if (emptyBtn) emptyBtn.addEventListener('click', newCampaign);
   var btns = mainEl().querySelectorAll('button[data-act]');
   Array.prototype.forEach.call(btns, function (b) {
     b.addEventListener('click', function () {
@@ -733,7 +842,7 @@ function renderReport() {
       mainEl().innerHTML = '<h2>数据报表</h2><div class="card"><div class="empty">'
         + '<div>还没有广告计划，创建计划后可在这里查看投放数据</div>'
         + '<button class="btn" id="rp-new">新建广告计划</button></div></div>';
-      document.getElementById('rp-new').addEventListener('click', function () { openEditor(null); });
+      document.getElementById('rp-new').addEventListener('click', newCampaign);
       return;
     }
     if (!findCampaign(state.reportCampaignId)) {

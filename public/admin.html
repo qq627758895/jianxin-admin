@@ -316,14 +316,27 @@ function adBadge(st){
 async function showAds(){
   const m = $('#main'); m.innerHTML = '<h2>广告系统</h2><p class="muted">加载中…</p>';
   try{
-    const [ov, campaigns, placements, accounts] = await Promise.all([
+    const [ov, campaigns, placements, accounts, certifications] = await Promise.all([
       api('/api/admin/ads/overview'), api('/api/admin/ads/campaigns'),
-      api('/api/admin/ads/placements'), api('/api/admin/ads/accounts')]);
+      api('/api/admin/ads/placements'), api('/api/admin/ads/accounts'),
+      api('/api/admin/ads/certifications')]);
     const cards = [
       [ov.accounts,'广告账户'],[ov.campaigns+'（待审核 '+ov.pendingCampaigns+'）','广告计划'],
       [ov.activeCampaigns,'投放中计划'],[ov.placements+'（待审核 '+ov.pendingPlacements+'）','广告位'],
-      [ov.activePlacements,'已启用广告位'],[money(ov.totalSpend),'累计消耗'],[money(ov.totalRevenue),'累计分成收益'],
+      [ov.activePlacements,'已启用广告位'],[ov.pendingCertifications||0,'待审核企业认证'],[money(ov.totalSpend),'累计消耗'],[money(ov.totalRevenue),'累计分成收益'],
     ].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+    const certBadge = (st)=>({pending:'<span class="badge pending">待审核</span>',verified:'<span class="badge">已认证</span>',rejected:'<span class="badge rejected">已驳回</span>'}[st]||st);
+    const certRows = certifications.map(x=>`<tr>
+      <td><b>${esc(x.cert.companyName||'')}</b><br><span class="muted">${esc(x.email)}</span>${x.cert.status==='rejected'&&x.cert.note?`<br><span style="color:#c81e1e;font-size:12px">驳回：${esc(x.cert.note)}</span>`:''}</td>
+      <td>${esc(x.cert.creditCode||'')}</td>
+      <td>${esc(x.cert.legalPerson||'')}</td>
+      <td>${esc(x.cert.industry||'')}</td>
+      <td>${x.cert.licenseUrl?`<a href="${esc(x.cert.licenseUrl)}" target="_blank" rel="noopener">查看</a>`:'<span class="muted">未提供</span>'}</td>
+      <td>${certBadge(x.cert.status)}</td>
+      <td>${x.cert.status==='pending'?`<button class="btn sm" onclick="reviewCert(${x.accountId},true)">通过</button><button class="btn sm danger" onclick="reviewCert(${x.accountId},false)">驳回</button>`:''}
+          ${x.cert.status==='verified'?`<button class="btn sm danger" onclick="reviewCert(${x.accountId},false)">撤销认证</button>`:''}
+          ${x.cert.status==='rejected'?`<button class="btn sm" onclick="reviewCert(${x.accountId},true)">通过</button>`:''}</td>
+    </tr>`).join('');
     const cRows = campaigns.map(c=>`<tr>
       <td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.creative&&c.creative.title||'')}</span>${c.status==='rejected'&&c.reviewNote?`<br><span style="color:#c81e1e;font-size:12px">驳回：${esc(c.reviewNote)}</span>`:''}</td>
       <td>${esc(c.accountCompany||'')}<br><span class="muted">${esc(c.accountEmail||'')}</span></td>
@@ -351,6 +364,7 @@ async function showAds(){
       <td>${money(a.balance)}<br><span class="muted">可用 ${money(a.available)}</span></td>
       <td>${money(a.spent)}</td>
       <td>${money(a.earnings)}<br><span class="muted">可提现 ${money(a.availableEarnings)}</span></td>
+      <td>${a.cert&&a.cert.status==='verified'?'<span class="badge">已认证</span>':a.cert&&a.cert.status==='pending'?'<span class="badge pending">认证审核中</span>':a.cert&&a.cert.status==='rejected'?'<span class="badge rejected">认证未通过</span>':'<span class="badge paused">未认证</span>'}</td>
       <td>${a.status==='disabled'?'<span class="badge rejected">已停用</span>':'<span class="badge">正常</span>'}</td>
       <td>${a.status==='disabled'
         ? `<button class="btn sm" onclick="setAccountStatus(${a.id},'active')">启用</button>`
@@ -359,6 +373,9 @@ async function showAds(){
     m.innerHTML = `<h2>广告系统</h2>
       <p class="muted">广告主后台：<a href="/ads/advertiser" target="_blank">/ads/advertiser</a>　流量主后台：<a href="/ads/publisher" target="_blank">/ads/publisher</a>　官网广告页的「投放入口」与流量主按钮已接入这两个后台。</p>
       <div class="grid">${cards}</div>
+      <div class="card"><h3>企业认证审核（${certifications.length}）</h3>
+        <table><tr><th>企业 / 账户</th><th>统一社会信用代码</th><th>法定代表人</th><th>行业</th><th>营业执照</th><th>状态</th><th>操作</th></tr>
+        ${certRows||'<tr><td colspan="7">暂无企业认证申请</td></tr>'}</table></div>
       <div class="card"><h3>广告计划审核（${campaigns.length}）</h3>
         <table><tr><th>计划 / 创意标题</th><th>广告主</th><th>版位 / 目标</th><th>预算</th><th>状态</th><th>近7天消耗</th><th>操作</th></tr>
         ${cRows||'<tr><td colspan="7">暂无广告计划</td></tr>'}</table></div>
@@ -366,9 +383,15 @@ async function showAds(){
         <table><tr><th>广告位</th><th>所属应用 / 账户</th><th>类型 / 类目</th><th>状态</th><th>近7天收益</th><th>操作</th></tr>
         ${pRows||'<tr><td colspan="6">暂无广告位</td></tr>'}</table></div>
       <div class="card"><h3>广告账户（${accounts.length}）</h3>
-        <table><tr><th>邮箱 / 主体</th><th>联系人</th><th>余额</th><th>累计消耗</th><th>累计收益</th><th>状态</th><th>操作</th></tr>
-        ${aRows||'<tr><td colspan="7">暂无广告账户</td></tr>'}</table></div>`;
+        <table><tr><th>邮箱 / 主体</th><th>联系人</th><th>余额</th><th>累计消耗</th><th>累计收益</th><th>企业认证</th><th>状态</th><th>操作</th></tr>
+        ${aRows||'<tr><td colspan="8">暂无广告账户</td></tr>'}</table></div>`;
   }catch(e){ m.innerHTML = '<h2>广告系统</h2><p>加载失败：'+esc(e.message)+'</p>'; }
+}
+async function reviewCert(accountId, approve){
+  let note = '';
+  if(!approve){ note = prompt('驳回/撤销原因（将显示给广告主）：','认证资料不符合要求'); if(note===null) return; }
+  try{ await api(`/api/admin/ads/accounts/${accountId}/certification/review`,{method:'POST',body:JSON.stringify({approve,note})});
+    toast(approve?'企业认证已通过':'企业认证已驳回'); showAds(); }catch(e){ toast(e.message); }
 }
 async function reviewCampaign(id, approve){
   let note = '';
