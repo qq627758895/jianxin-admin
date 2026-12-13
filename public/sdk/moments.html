@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>朋友圈广告演示 - 简信广告 SDK</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #e9e9e9; color: #111; }
+  .topbar { background: #fff; border-bottom: 1px solid #e5e5e5; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .topbar h1 { font-size: 17px; }
+  .topbar p { font-size: 13px; color: #888; margin-top: 2px; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .controls input { border: 1px solid #ddd; border-radius: 6px; padding: 7px 10px; font-size: 14px; width: 170px; }
+  .controls button, .controls a { background: #07c160; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font-size: 14px; cursor: pointer; text-decoration: none; }
+  .controls a.ghost { background: #fff; color: #07c160; border: 1px solid #07c160; }
+  .wrap { display: flex; gap: 20px; justify-content: center; align-items: flex-start; padding: 20px 12px 40px; flex-wrap: wrap; }
+  /* 手机朋友圈 */
+  .phone { width: 390px; max-width: 100%; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,.15); }
+  .cover { height: 300px; background: linear-gradient(160deg, #2b5876, #4e9a8f 60%, #a8d8b9); position: relative; }
+  .cover .me { position: absolute; right: 16px; bottom: -28px; display: flex; align-items: center; gap: 12px; }
+  .cover .me b { color: #fff; font-size: 17px; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+  .avatar { width: 64px; height: 64px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 24px; font-weight: 600; flex: none; }
+  .feed { padding: 44px 0 10px; }
+  .post { display: flex; gap: 12px; padding: 16px; border-bottom: 1px solid #f0f0f0; }
+  .post .avatar { width: 42px; height: 42px; font-size: 17px; border-radius: 6px; }
+  .post .body { flex: 1; min-width: 0; }
+  .post .name { color: #576b95; font-size: 15px; font-weight: 600; }
+  .post .text { font-size: 15px; line-height: 1.55; margin-top: 3px; word-break: break-word; }
+  .imgs { display: grid; gap: 5px; margin-top: 9px; max-width: 270px; }
+  .imgs.n1 { grid-template-columns: 1fr; max-width: 220px; }
+  .imgs.n4 { grid-template-columns: 1fr 1fr; }
+  .imgs.n9 { grid-template-columns: 1fr 1fr 1fr; }
+  .imgs div { aspect-ratio: 1; border-radius: 4px; }
+  .imgs.n1 div { aspect-ratio: 4/3; }
+  .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 13px; color: #b2b2b2; }
+  .meta .loc { color: #576b95; }
+  .likes { background: #f7f7f7; border-radius: 4px; padding: 7px 10px; margin-top: 9px; font-size: 13.5px; line-height: 1.6; }
+  .likes .who { color: #576b95; }
+  /* 广告条目 */
+  .adpost .adtag { display: inline-block; font-size: 11px; color: #b2b2b2; border: 1px solid #ddd; border-radius: 3px; padding: 0 4px; margin-left: 7px; vertical-align: 2px; font-weight: 400; }
+  .adpost .adimg { margin-top: 9px; border-radius: 6px; overflow: hidden; max-width: 300px; cursor: pointer; }
+  .adpost .adimg img { width: 100%; display: block; }
+  .adpost .adfallback { height: 160px; background: linear-gradient(135deg, #07c160, #0a8a4a); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 600; padding: 16px; text-align: center; }
+  .adpost .detail { display: inline-block; margin-top: 10px; color: #576b95; font-size: 14px; cursor: pointer; }
+  .adpost .closead { color: #b2b2b2; cursor: pointer; font-size: 13px; }
+  .adpost .closead:hover { color: #888; }
+  /* 侧栏说明 */
+  .side { width: 360px; max-width: 100%; }
+  .card { background: #fff; border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .card h2 { font-size: 15px; margin-bottom: 10px; }
+  .card p, .card li { font-size: 13.5px; line-height: 1.75; color: #444; }
+  .card ul { padding-left: 18px; }
+  .card code { background: #f2f2f2; border-radius: 4px; padding: 1px 5px; font-size: 12.5px; }
+  pre { background: #1e1e1e; color: #d4d4d4; border-radius: 8px; padding: 13px; font-size: 12.5px; line-height: 1.65; overflow-x: auto; }
+  #log { font-size: 12.5px; line-height: 1.8; color: #555; max-height: 220px; overflow: auto; }
+  #log .t { color: #b2b2b2; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div>
+    <h1>朋友圈广告演示</h1>
+    <p>简信广告 SDK 原生广告插入朋友圈信息流 · scene=moments 只下发投「朋友圈」版位的计划</p>
+  </div>
+  <div class="controls">
+    <input id="placementId" value="test" title="广告位 ID">
+    <button id="reload">重新加载信息流</button>
+    <a class="ghost" href="/sdk/docs" target="_blank">SDK 文档</a>
+    <a class="ghost" href="/ads/advertiser" target="_blank">广告主后台</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="phone">
+    <div class="cover">
+      <div class="me"><b>简信用户</b><div class="avatar" style="background:#07c160">简</div></div>
+    </div>
+    <div class="feed" id="feed"></div>
+  </div>
+
+  <div class="side">
+    <div class="card">
+      <h2>这是什么</h2>
+      <p>模拟 IM 朋友圈信息流：每 5 条动态插入 1 条广告，广告以原生样式混排，带「广告」标识，可点「不感兴趣」关闭。广告创意来自广告主后台投放中、版位选「朋友圈」的计划；没有可投计划时下发平台自有推广。</p>
+      <p style="margin-top:8px">曝光在广告进入可视区域时真实上报，点击真实上报，数据回流到广告主与流量主后台。</p>
+    </div>
+    <div class="card">
+      <h2>接入代码（Web / H5）</h2>
+      <pre>&lt;script src="https://api.jianim.com/sdk/jianxin-ads.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+JianXinAds.loadNativeAd({
+  placementId: '你的广告位ID',
+  scene: 'moments'
+}).then(function (ad) {
+  // ad.title / ad.desc / ad.imageUrl
+  // 按朋友圈样式渲染后：
+  ad.reportImpression(); // 进入可视区时
+  // 点击时 ad.open(); 自动上报并打开落地页
+});
+&lt;/script&gt;</pre>
+    </div>
+    <div class="card">
+      <h2>事件日志</h2>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/sdk/jianxin-ads.js"></script>
+<script>
+(function () {
+  var POSTS = [
+    { name: '小林', color: '#f0a13c', text: '周末去爬山，山顶的风景绝了，下次组队一起。', imgs: 4, time: '12分钟前', loc: '深圳 · 梧桐山', likes: ['阿May', '老陈'], comments: [['阿May', '下次带我！']] },
+    { name: '阿May', color: '#e56b9a', text: '新做的手冲，豆子是埃塞的，酸度刚刚好。', imgs: 1, time: '38分钟前', likes: ['小林'], comments: [] },
+    { name: '老陈', color: '#5b8def', text: '项目上线了，感谢团队这三个月的努力，今晚聚餐我请。', imgs: 0, time: '1小时前', likes: ['小林', '阿May', '大刘', '琪琪'], comments: [['大刘', '陈总大气']] },
+    { name: '琪琪', color: '#9a6ee0', text: '猫主子今天又把杯子推下桌了，第三个了……', imgs: 1, time: '2小时前', likes: ['阿May'], comments: [['阿May', '哈哈哈哈']] },
+    { name: '大刘', color: '#3cb5a5', text: '跑完半马，PB 了 4 分钟。坚持真的有用。', imgs: 1, time: '3小时前', loc: '深圳湾公园', likes: ['老陈', '小林'], comments: [] },
+    { name: '小林', color: '#f0a13c', text: '老家寄来的腊肉到了，晚上做个腊肉炒蒜苗。', imgs: 1, time: '5小时前', likes: [], comments: [] },
+    { name: '阿May', color: '#e56b9a', text: '读书打卡第 100 天，今年的第 12 本。', imgs: 0, time: '6小时前', likes: ['琪琪'], comments: [['琪琪', '向你学习']] },
+    { name: '老陈', color: '#5b8def', text: '带娃去科技馆，小家伙对机器人展区挪不动步。', imgs: 9, time: '昨天', loc: '深圳市科技馆', likes: ['大刘'], comments: [] },
+    { name: '琪琪', color: '#9a6ee0', text: '新工位布置好了，绿植安排上，心情都变好了。', imgs: 4, time: '昨天', likes: ['阿May', '小林'], comments: [] },
+    { name: '大刘', color: '#3cb5a5', text: '夜骑 40 公里，江边的晚风太舒服了。', imgs: 1, time: '昨天', likes: ['老陈'], comments: [['老陈', '下次一起']] },
+    { name: '小林', color: '#f0a13c', text: '学会了一道新菜，卖相一般，味道绝了。', imgs: 1, time: '2天前', likes: ['琪琪'], comments: [] },
+    { name: '阿May', color: '#e56b9a', text: '夕阳下的海边，随手一拍都是壁纸。', imgs: 4, time: '2天前', loc: '大梅沙', likes: ['小林', '大刘', '琪琪'], comments: [['小林', '求原图']] }
+  ];
+  var GRADS = [
+    'linear-gradient(135deg,#f6c177,#e56b9a)', 'linear-gradient(135deg,#5b8def,#3cb5a5)',
+    'linear-gradient(135deg,#9a6ee0,#5b8def)', 'linear-gradient(135deg,#f0a13c,#e05b5b)',
+    'linear-gradient(135deg,#3cb5a5,#a8d8b9)', 'linear-gradient(135deg,#e56b9a,#9a6ee0)'
+  ];
+  var feed = document.getElementById('feed');
+  var logEl = document.getElementById('log');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function log(msg) {
+    var d = document.createElement('div');
+    d.innerHTML = '<span class="t">' + new Date().toLocaleTimeString() + '</span> ' + esc(msg);
+    logEl.prepend(d);
+  }
+  function postHTML(p, idx) {
+    var imgs = '';
+    if (p.imgs) {
+      var cls = p.imgs === 1 ? 'n1' : (p.imgs === 4 ? 'n4' : 'n9');
+      imgs = '<div class="imgs ' + cls + '">';
+      for (var i = 0; i < p.imgs; i++) {
+        imgs += '<div style="background:' + GRADS[(idx + i) % GRADS.length] + '"></div>';
+      }
+      imgs += '</div>';
+    }
+    var social = '';
+    if ((p.likes && p.likes.length) || (p.comments && p.comments.length)) {
+      social = '<div class="likes">';
+      if (p.likes.length) social += '<div>♥ <span class="who">' + p.likes.map(esc).join('，') + '</span></div>';
+      (p.comments || []).forEach(function (c) {
+        social += '<div><span class="who">' + esc(c[0]) + '</span>：' + esc(c[1]) + '</div>';
+      });
+      social += '</div>';
+    }
+    return '<div class="post"><div class="avatar" style="background:' + p.color + '">' + esc(p.name.charAt(0)) + '</div>' +
+      '<div class="body"><div class="name">' + esc(p.name) + '</div>' +
+      '<div class="text">' + esc(p.text) + '</div>' + imgs +
+      (p.loc ? '<div class="meta"><span class="loc">' + esc(p.loc) + '</span></div>' : '') +
+      '<div class="meta"><span>' + esc(p.time) + '</span><span>··</span></div>' + social +
+      '</div></div>';
+  }
+
+  function insertAd(afterIndex) {
+    var placementId = document.getElementById('placementId').value.trim() || 'test';
+    var slot = document.createElement('div');
+    slot.className = 'post adpost';
+    slot.innerHTML = '<div class="avatar" style="background:#eee;color:#bbb">广</div>' +
+      '<div class="body"><div class="text" style="color:#bbb">广告加载中…</div></div>';
+    var ref = feed.children[afterIndex];
+    if (ref && ref.nextSibling) feed.insertBefore(slot, ref.nextSibling);
+    else feed.appendChild(slot);
+
+    JianXinAds.loadNativeAd({
+      placementId: placementId,
+      scene: 'moments',
+      onError: function (err) { log('广告加载失败：' + err.code + ' ' + err.message); }
+    }).then(function (ad) {
+      var img = ad.imageUrl
+        ? '<img src="' + esc(ad.imageUrl) + '" alt="">'
+        : '<div class="adfallback">' + esc(ad.title) + '</div>';
+      slot.innerHTML =
+        '<div class="avatar" style="background:#07c160">' + esc(ad.title.charAt(0) || '广') + '</div>' +
+        '<div class="body">' +
+          '<div class="name">' + esc(ad.title) + '<span class="adtag">广告</span></div>' +
+          (ad.desc ? '<div class="text">' + esc(ad.desc) + '</div>' : '') +
+          '<div class="adimg">' + img + '</div>' +
+          '<div class="meta"><span class="detail">查看详情 ›</span>' +
+          '<span class="closead">不感兴趣 ×</span></div>' +
+        '</div>';
+      log('广告下发：' + ad.title + (ad.house ? '（平台推广）' : '（广告主计划）'));
+      var reported = false;
+      function report() {
+        if (reported) return;
+        reported = true;
+        ad.reportImpression();
+        log('曝光上报：' + ad.title);
+      }
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          if (entries[0].isIntersecting) { report(); io.disconnect(); }
+        }, { threshold: 0.5 });
+        io.observe(slot);
+      } else { report(); }
+      slot.querySelector('.adimg').addEventListener('click', function () {
+        log('点击上报并打开落地页');
+        ad.open();
+      });
+      slot.querySelector('.detail').addEventListener('click', function () {
+        log('点击上报并打开落地页');
+        ad.open();
+      });
+      slot.querySelector('.closead').addEventListener('click', function () {
+        slot.remove();
+        log('用户关闭广告（不感兴趣）');
+      });
+    }).catch(function () {
+      slot.remove();
+    });
+  }
+
+  function render() {
+    feed.innerHTML = POSTS.map(postHTML).join('');
+    logEl.innerHTML = '';
+    log('信息流加载：' + POSTS.length + ' 条动态，每 5 条插入 1 条广告');
+    insertAd(4);   // 第 5 条后
+    insertAd(10);  // 第 11 条后（已插入一条，索引顺延）
+  }
+  document.getElementById('reload').addEventListener('click', render);
+  render();
+})();
+</script>
+</body>
+</html>

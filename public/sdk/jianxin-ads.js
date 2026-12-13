@@ -96,9 +96,10 @@
   }
 
   /* ---------------- 网络 ---------------- */
-  function requestAd(placementId, format) {
+  function requestAd(placementId, format, scene) {
     var url = apiBase() + '/api/ads/serve?placementId=' + encodeURIComponent(placementId) +
-      '&format=' + encodeURIComponent(format);
+      '&format=' + encodeURIComponent(format) +
+      (scene ? '&scene=' + encodeURIComponent(scene) : '');
     return fetch(url, { credentials: 'omit', cache: 'no-store' }).then(function (res) {
       return res.json().then(function (json) {
         if (!res.ok || !json.ok) {
@@ -215,7 +216,7 @@
       return Promise.reject().catch(function () { fail(opts, err); });
     }
     injectStyle();
-    return requestAd(opts.placementId, 'banner').then(function (data) {
+    return requestAd(opts.placementId, 'banner', opts.scene).then(function (data) {
       var ad = new Ad(data, opts);
       var el = document.createElement('div');
       el.className = 'jxad jxad-banner';
@@ -251,7 +252,7 @@
       return Promise.reject().catch(function () { fail(opts, err); });
     }
     injectStyle();
-    return requestAd(opts.placementId, 'native').then(function (data) {
+    return requestAd(opts.placementId, 'native', opts.scene).then(function (data) {
       var ad = new Ad(data, opts);
       var el = document.createElement('div');
       el.className = 'jxad jxad-native';
@@ -284,13 +285,15 @@
     opts = opts || {};
     var bad = needPlacement(opts);
     if (bad) return Promise.reject().catch(function () { fail(opts, bad); });
-    return requestAd(opts.placementId, 'native').then(function (data) {
+    return requestAd(opts.placementId, 'native', opts.scene).then(function (data) {
       var ad = new Ad(data, opts);
       var result = {
         title: ad.creative.title,
         desc: ad.creative.desc,
         imageUrl: ad.creative.imageUrl,
         landingUrl: ad.creative.landingUrl,
+        house: !!data.house,
+        campaignId: data.campaignId || null,
         reportImpression: function () { ad.reportImpression(); },
         reportClick: function () { ad.reportClick(); },
         open: function () { ad.open(); },
@@ -309,7 +312,7 @@
     var bad = needPlacement(opts);
     if (bad) return Promise.reject().catch(function () { fail(opts, bad); });
     injectStyle();
-    return requestAd(opts.placementId, 'interstitial').then(function (data) {
+    return requestAd(opts.placementId, 'interstitial', opts.scene).then(function (data) {
       var ad = new Ad(data, opts);
       ad.show = function () {
         if (ad.destroyed || ad.el) return;
@@ -349,7 +352,7 @@
     var bad = needPlacement(opts);
     if (bad) return Promise.reject().catch(function () { fail(opts, bad); });
     injectStyle();
-    return requestAd(opts.placementId, 'rewarded').then(function (data) {
+    return requestAd(opts.placementId, 'rewarded', opts.scene).then(function (data) {
       var ad = new Ad(data, opts);
       var seconds = data.rewardSeconds || 5;
       ad.show = function () {
@@ -411,7 +414,7 @@
     if (bad) return Promise.reject().catch(function () { fail(opts, bad); });
     injectStyle();
     var duration = opts.duration || 3;
-    return requestAd(opts.placementId, 'splash').then(function (data) {
+    return requestAd(opts.placementId, 'splash', opts.scene).then(function (data) {
       var ad = new Ad(data, opts);
       var full = document.createElement('div');
       full.className = 'jxad jxad-full';
