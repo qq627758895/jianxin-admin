@@ -126,6 +126,7 @@ app.get('/api/docs', (req, res) => {
     { method: 'POST', path: '/api/ads/track', desc: 'SDK 事件追踪（impression/click/close/reward）' },
     { method: 'GET', path: '/sdk/jianxin-ads.js', desc: '简信广告 JS SDK' },
     { method: 'GET', path: '/sdk/docs', desc: '广告 SDK 接入文档' },
+    { method: 'GET', path: '/sdk/moments', desc: '朋友圈广告演示（信息流原生广告）' },
     { method: 'GET', path: '/api/docs', desc: '本接口文档' },
   ];
   logApi('/api/docs', 200, null);
@@ -790,10 +791,14 @@ app.get('/api/ads/serve', (req, res) => {
       return res.status(400).json({ ok: false, code: 'FORMAT_MISMATCH', error: '广告形式与广告位类型不一致，该广告位为' + PUB_TYPES[placement.type].label });
     }
   }
+  // scene：投放场景（moments 朋友圈 / mp 公众号 / miniprogram 小程序 / channels 视频号 /
+  // search 搜一搜 / minigame 小游戏）；传了 scene 只下发投该版位的计划
+  const scene = AD_PLACEMENTS[req.query.scene] ? String(req.query.scene) : '';
   // 选取投放中的计划：状态 active、在投放期内；按日预算加权随机
   const today = todayStr();
   const candidates = db.adCampaigns.filter((c) =>
     c.status === 'active' && c.creative && c.creative.title &&
+    (!scene || c.placement === scene) &&
     (!c.startDate || c.startDate <= today) && (!c.endDate || c.endDate >= today));
   let campaign = null;
   if (candidates.length) {
@@ -1976,6 +1981,7 @@ app.get('/sdk/jianxin-ads.js', (req, res) => {
 });
 app.get(['/sdk/demo', '/sdk/demo/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'sdk', 'demo.html')));
 app.get(['/sdk/docs', '/sdk/docs/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'sdk', 'docs.html')));
+app.get(['/sdk/moments', '/sdk/moments/'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'sdk', 'moments.html')));
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`jianxin-admin listening on ${PORT}`));
